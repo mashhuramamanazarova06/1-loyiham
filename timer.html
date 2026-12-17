@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Focus Timer — Mashhura.dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .app-main { padding: 40px 0 80px; }
+    .app-wrap { max-width: 640px; margin: 0 auto; }
+    .guide-box { padding: 18px 20px; margin-bottom: 24px; border-color: rgba(34, 211, 238, 0.3); }
+    .guide-box h2 { font-size: 1rem; margin-bottom: 6px; color: var(--accent-cyan); }
+    .guide-box p { font-size: 0.9rem; color: var(--text-secondary); }
+    .timer-card { padding: 32px 24px; text-align: center; }
+    .mode-tabs { display: inline-flex; gap: 8px; background: rgba(255,255,255,0.04); padding: 5px; border-radius: 12px; border: 1px solid var(--border-subtle); margin-bottom: 24px; }
+    .mode-btn { border: none; background: transparent; color: var(--text-secondary); padding: 8px 16px; border-radius: 9px; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+    .mode-btn.active { background: var(--accent-indigo); color: #fff; }
+    .timer-display { font-family: "JetBrains Mono", monospace; font-size: clamp(3.4rem, 12vw, 5rem); font-weight: 700; letter-spacing: 2px; margin: 10px 0 12px; color: var(--text-primary); }
+    .timer-status { color: var(--accent-cyan); font-size: 0.95rem; font-weight: 600; margin-bottom: 26px; }
+    .timer-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .session-count { margin-top: 22px; font-size: 0.9rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.dev</span></span>
+      </a>
+      <a href="index.html#projects" class="btn btn-sm btn-secondary">← Bosh sahifaga qaytish</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container app-wrap">
+      <div class="section-head" style="margin-bottom: 24px;">
+        <span class="section-tag">STUDENT FOCUS TIMER</span>
+        <h1 class="section-title">Diqqatni Jamlash Taymeri</h1>
+      </div>
+
+      <section class="glass-card guide-box">
+        <h2>Qisqa yo'riqnoma</h2>
+        <p>
+          1) "Ish (25 daq)" yoki "Dam (5 daq)" rejimini tanlang. 2) "Boshlash" tugmasini bosing. 3) Kerak bo'lsa "To'xtatish" yoki "Qayta boshlash" dan foydalaning — cheklovsiz va bepul!
+        </p>
+      </section>
+
+      <section class="glass-card timer-card">
+        <div class="mode-tabs" role="group" aria-label="Taymer rejimlari">
+          <button type="button" class="mode-btn active" id="workModeBtn">Ish (25 daq)</button>
+          <button type="button" class="mode-btn" id="breakModeBtn">Dam (5 daq)</button>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-status" id="timerStatus">Boshlashga tayyor</div>
+
+        <div class="timer-actions">
+          <button type="button" class="btn btn-primary" id="startPauseBtn">▶ Boshlash</button>
+          <button type="button" class="btn btn-secondary" id="resetBtn">↺ Qayta boshlash</button>
+        </div>
+
+        <p class="session-count">Tugallangan sessiyalar: <strong id="sessionCount">0</strong></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const WORK_SEC = 25 * 60;
+      const BREAK_SEC = 5 * 60;
+      let mode = "work";
+      let secondsLeft = WORK_SEC;
+      let timerId = null;
+      let sessions = Number(localStorage.getItem("mashhura_focus_sessions") || 0);
+
+      const workModeBtn = document.getElementById("workModeBtn");
+      const breakModeBtn = document.getElementById("breakModeBtn");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerStatus = document.getElementById("timerStatus");
+      const startPauseBtn = document.getElementById("startPauseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const sessionCount = document.getElementById("sessionCount");
+
+      sessionCount.textContent = String(sessions);
+
+      function render() {
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+        const s = String(secondsLeft % 60).padStart(2, "0");
+        timerDisplay.textContent = `${m}:${s}`;
+      }
+
+      function stopTimer() {
+        clearInterval(timerId);
+        timerId = null;
+        startPauseBtn.textContent = "▶ Boshlash";
+      }
+
+      function switchMode(newMode) {
+        stopTimer();
+        mode = newMode;
+        secondsLeft = mode === "work" ? WORK_SEC : BREAK_SEC;
+        workModeBtn.classList.toggle("active", mode === "work");
+        breakModeBtn.classList.toggle("active", mode === "break");
+        timerStatus.textContent = mode === "work" ? "Ish rejimiga tayyor" : "Dam olishga tayyor";
+        render();
+      }
+
+      workModeBtn.addEventListener("click", () => switchMode("work"));
+      breakModeBtn.addEventListener("click", () => switchMode("break"));
+
+      startPauseBtn.addEventListener("click", () => {
+        if (timerId) {
+          stopTimer();
+          timerStatus.textContent = "To'xtatildi";
+          return;
+        }
+        startPauseBtn.textContent = "⏸ To'xtatish";
+        timerStatus.textContent = mode === "work" ? "Diqqat bilan ishlayapmiz..." : "Dam olish vaqti...";
+        timerId = setInterval(() => {
+          secondsLeft--;
+          render();
+          if (secondsLeft <= 0) {
+            stopTimer();
+            if (mode === "work") {
+              sessions++;
+              localStorage.setItem("mashhura_focus_sessions", String(sessions));
+              sessionCount.textContent = String(sessions);
+              switchMode("break");
+              timerStatus.textContent = "Ajoyib! Endi 5 daqiqa dam oling.";
+            } else {
+              switchMode("work");
+              timerStatus.textContent = "Dam tugadi! Yangi 25 daqiqani boshlang.";
+            }
+          }
+        }, 1000);
+      });
+
+      resetBtn.addEventListener("click", () => switchMode(mode));
+      render();
+    })();
+  </script>
+</body>
+</html>

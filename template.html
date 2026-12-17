@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vizitka Yasash — Mashhura.eng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .vz-main { padding: 36px 0 80px; }
+    .vz-wrap { max-width: 1020px; margin: 0 auto; }
+    .guide-box { padding: 16px 20px; margin-bottom: 24px; border-color: rgba(34, 211, 238, 0.3); }
+    .guide-box h2 { font-size: 1rem; margin-bottom: 4px; color: var(--accent-cyan); }
+    .guide-box p { font-size: 0.9rem; color: var(--text-secondary); }
+
+    .vz-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    .vz-panel { padding: 24px; }
+    .vz-form { display: grid; gap: 14px; }
+
+    .option-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .choice-btn.active {
+      background: var(--accent-indigo);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Live Preview Card */
+    .vz-preview-card {
+      padding: 34px 26px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      --vz-accent: #6366f1;
+      --vz-accent-2: #22d3ee;
+    }
+
+    .vz-preview-card.theme-indigo { --vz-accent: #6366f1; --vz-accent-2: #22d3ee; }
+    .vz-preview-card.theme-cyan { --vz-accent: #06b6d4; --vz-accent-2: #10b981; }
+    .vz-preview-card.theme-violet { --vz-accent: #a855f7; --vz-accent-2: #ec4899; }
+
+    .vz-preview-card {
+      border-color: var(--vz-accent);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 28px color-mix(in srgb, var(--vz-accent) 22%, transparent);
+    }
+
+    .vz-avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      font-weight: 700;
+      font-family: "Space Grotesk", sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, var(--vz-accent), var(--vz-accent-2));
+      box-shadow: 0 0 26px color-mix(in srgb, var(--vz-accent) 55%, transparent);
+    }
+
+    .vz-role-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--vz-accent) 20%, transparent);
+      border: 1px solid color-mix(in srgb, var(--vz-accent) 50%, transparent);
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .vz-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.85rem;
+      margin-bottom: 10px;
+    }
+
+    .vz-bio {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 420px;
+      margin: 0 auto 24px;
+    }
+
+    .vz-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .vz-primary-link {
+      background: linear-gradient(135deg, var(--vz-accent), var(--vz-accent-2));
+      color: #fff;
+      border: none;
+    }
+
+    /* Distinct, unmistakable animations */
+    .anim-float .vz-avatar {
+      animation: vzFloat 2.4s ease-in-out infinite alternate;
+    }
+
+    .anim-pulse .vz-avatar {
+      animation: vzPulse 1.4s ease-in-out infinite;
+    }
+
+    .anim-slide .vz-avatar,
+    .anim-slide .vz-name,
+    .anim-slide .vz-bio {
+      animation: vzSlide 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes vzFloat {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-16px); }
+    }
+
+    @keyframes vzPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 18px color-mix(in srgb, var(--vz-accent) 45%, transparent); }
+      50% { transform: scale(1.14); box-shadow: 0 0 42px color-mix(in srgb, var(--vz-accent-2) 85%, transparent); }
+    }
+
+    @keyframes vzSlide {
+      0% { transform: translateX(-14px); }
+      100% { transform: translateX(14px); }
+    }
+
+    @media (max-width: 820px) {
+      .vz-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.eng</span></span>
+      </a>
+      <a href="index.html#tools" class="btn btn-sm btn-secondary">← Bosh sahifaga qaytish</a>
+    </div>
+  </header>
+
+  <main class="vz-main">
+    <div class="container vz-wrap">
+      <div class="section-head" style="margin-bottom: 22px;">
+        <span class="section-tag">VIZITKA YASASH</span>
+        <h1 class="section-title">Shaxsiy Vizitka Konstruktori</h1>
+      </div>
+
+      <section class="glass-card guide-box">
+        <h2>Qisqa yo'riqnoma</h2>
+        <p>
+          Chap tomondagi formani to'ldiring — o'ng tomonda vizitkangiz darhol yangilanadi. Rang va animatsiyani tanlab, **"Yuklab olish"** tugmasi bilan tayyor HTML faylni saqlang.
+        </p>
+      </section>
+
+      <div class="vz-layout">
+        <!-- Left: Form & Controls -->
+        <section class="glass-card vz-panel">
+          <div class="vz-form">
+            <div class="form-group">
+              <label for="nameInput">Ismingiz</label>
+              <input type="text" id="nameInput" placeholder="Masalan: Mashhura" />
+            </div>
+
+            <div class="form-group">
+              <label for="roleInput">Kasb / Maqomingiz</label>
+              <input type="text" id="roleInput" placeholder="Masalan: Talaba" />
+            </div>
+
+            <div class="form-group">
+              <label for="bioInput">O'zingiz haqingizda</label>
+              <textarea id="bioInput" rows="3" placeholder="Til o'rganish va dasturlashga qiziqaman..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="tgInput">Telegram username</label>
+              <input type="text" id="tgInput" placeholder="username (@ belgisiz ham bo'ladi)" />
+            </div>
+
+            <div>
+              <span class="option-label">Rang uslubi (3 xil)</span>
+              <div class="pill-group" id="themeGroup">
+                <button type="button" class="choice-btn active" data-theme="theme-indigo">Indigo &amp; Cyan</button>
+                <button type="button" class="choice-btn" data-theme="theme-cyan">Zumrad &amp; Moviy</button>
+                <button type="button" class="choice-btn" data-theme="theme-violet">Binafsha &amp; Pushti</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="option-label">Animatsiya turi (3 xil)</span>
+              <div class="pill-group" id="animGroup">
+                <button type="button" class="choice-btn active" data-anim="anim-float">Float (Suzish)</button>
+                <button type="button" class="choice-btn" data-anim="anim-pulse">Pulse (Puls)</button>
+                <button type="button" class="choice-btn" data-anim="anim-slide">Slide (Siljish)</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" id="downloadBtn">
+              ⬇ Yuklab olish (HTML)
+            </button>
+          </div>
+        </section>
+
+        <!-- Right: Live Preview -->
+        <section class="glass-card vz-preview-card theme-indigo anim-float" id="previewCard">
+          <div class="vz-avatar" id="previewAvatar">M</div>
+          <span class="vz-role-badge" id="previewRole">Talaba</span>
+          <h2 class="vz-name" id="previewName">Mashhura</h2>
+          <p class="vz-bio" id="previewBio">Til o'rganish va dasturlashga qiziqaman.</p>
+
+          <div class="vz-actions">
+            <a href="index.html#tools" class="btn btn-sm btn-secondary">Ishlarim</a>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm vz-primary-link" id="previewTgBtn">
+              Bog'lanish (Telegram)
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "mashhura_vizitka_v1";
+
+      const defaults = {
+        name: "Mashhura",
+        role: "Talaba",
+        bio: "Til o'rganish va dasturlashga qiziqaman.",
+        tg: "",
+        theme: "theme-indigo",
+        anim: "anim-float"
+      };
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return { ...defaults, ...JSON.parse(raw) };
+        } catch (_) {}
+        return { ...defaults };
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      let data = loadSaved();
+
+      const nameInput = document.getElementById("nameInput");
+      const roleInput = document.getElementById("roleInput");
+      const bioInput = document.getElementById("bioInput");
+      const tgInput = document.getElementById("tgInput");
+      const themeBtns = document.querySelectorAll("#themeGroup .choice-btn");
+      const animBtns = document.querySelectorAll("#animGroup .choice-btn");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      const previewCard = document.getElementById("previewCard");
+      const previewAvatar = document.getElementById("previewAvatar");
+      const previewRole = document.getElementById("previewRole");
+      const previewName = document.getElementById("previewName");
+      const previewBio = document.getElementById("previewBio");
+      const previewTgBtn = document.getElementById("previewTgBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function cleanTg(val) {
+        return (val || "").trim().replace(/^@+/, "").replace(/^https?:\/\/t\.me\//i, "");
+      }
+
+      function renderPreview() {
+        const displayName = data.name.trim() || "Ismingiz";
+        previewName.textContent = displayName;
+        previewAvatar.textContent = displayName.charAt(0).toUpperCase();
+        previewRole.textContent = data.role.trim() || "Kasb / Maqom";
+        previewBio.textContent = data.bio.trim() || "O'zingiz haqingizda qisqa ma'lumot.";
+
+        const tgUser = cleanTg(data.tg);
+        previewTgBtn.href = tgUser ? `https://t.me/${tgUser}` : "#";
+
+        previewCard.classList.remove("theme-indigo", "theme-cyan", "theme-violet", "anim-float", "anim-pulse", "anim-slide");
+        previewCard.classList.add(data.theme, data.anim);
+
+        themeBtns.forEach((b) => b.classList.toggle("active", b.dataset.theme === data.theme));
+        animBtns.forEach((b) => b.classList.toggle("active", b.dataset.anim === data.anim));
+      }
+
+      // Populate inputs from saved state
+      nameInput.value = data.name;
+      roleInput.value = data.role;
+      bioInput.value = data.bio;
+      tgInput.value = data.tg;
+
+      [
+        [nameInput, "name"],
+        [roleInput, "role"],
+        [bioInput, "bio"],
+        [tgInput, "tg"]
+      ].forEach(([el, key]) => {
+        el.addEventListener("input", () => {
+          data[key] = el.value;
+          saveData();
+          renderPreview();
+        });
+      });
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          data.theme = btn.dataset.theme;
+          saveData();
+          renderPreview();
+        });
+      });
+
+      animBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          data.anim = btn.dataset.anim;
+          saveData();
+          renderPreview();
+        });
+      });
+
+      previewTgBtn.addEventListener("click", (e) => {
+        if (!cleanTg(data.tg)) {
+          e.preventDefault();
+          showToast("Avval Telegram username kiriting.");
+        }
+      });
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      downloadBtn.addEventListener("click", () => {
+        const name = escapeHtml(data.name.trim() || "Mashhura");
+        const role = escapeHtml(data.role.trim() || "Talaba");
+        const bio = escapeHtml(data.bio.trim() || "");
+        const initial = name.charAt(0).toUpperCase();
+        const tgUser = cleanTg(data.tg);
+        const tgHref = tgUser ? `https://t.me/${encodeURIComponent(tgUser)}` : "#";
+
+        const themeColors = {
+          "theme-indigo": ["#6366f1", "#22d3ee"],
+          "theme-cyan": ["#06b6d4", "#10b981"],
+          "theme-violet": ["#a855f7", "#ec4899"]
+        }[data.theme] || ["#6366f1", "#22d3ee"];
+
+        const animCss =
+          data.anim === "anim-pulse"
+            ? `@keyframes move{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}} .avatar{animation:move 1.4s ease-in-out infinite;}`
+            : data.anim === "anim-slide"
+            ? `@keyframes move{0%{transform:translateX(-14px)}100%{transform:translateX(14px)}} .avatar,.name,.bio{animation:move 1.8s ease-in-out infinite alternate;}`
+            : `@keyframes move{0%{transform:translateY(0)}100%{transform:translateY(-16px)}} .avatar{animation:move 2.4s ease-in-out infinite alternate;}`;
+
+        const htmlOut = `<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${name} — Vizitka</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;display:grid;place-items:center;padding:20px;font-family:system-ui,-apple-system,sans-serif;background:#06080f;color:#f3f6fc}
+    .card{width:min(460px,100%);padding:36px 26px;text-align:center;border-radius:20px;background:rgba(15,20,34,0.9);border:1px solid ${themeColors[0]};box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+    .avatar{width:86px;height:86px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;font-size:2rem;font-weight:700;color:#fff;background:linear-gradient(135deg,${themeColors[0]},${themeColors[1]})}
+    .role{display:inline-block;padding:5px 14px;border-radius:999px;font-size:0.85rem;background:rgba(255,255,255,0.08);margin-bottom:12px}
+    .name{font-size:1.85rem;margin-bottom:10px}
+    .bio{color:#94a3b8;font-size:0.95rem;margin-bottom:24px;line-height:1.6}
+    .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:0.9rem;color:#fff;background:linear-gradient(135deg,${themeColors[0]},${themeColors[1]})}
+    ${animCss}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="avatar">${initial}</div>
+    <span class="role">${role}</span>
+    <h1 class="name">${name}</h1>
+    <p class="bio">${bio}</p>
+    <div class="actions">
+      <a class="btn" href="${tgHref}" target="_blank" rel="noopener noreferrer">Bog'lanish (Telegram)</a>
+    </div>
+  </main>
+</body>
+</html>`;
+
+        const blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "vizitka.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("vizitka.html yuklab olindi!");
+      });
+
+      renderPreview();
+    })();
+  </script>
+</body>
+</html>

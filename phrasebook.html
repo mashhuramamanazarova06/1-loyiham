@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilingual Phrasebook — Mashhura.dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .pb-main { padding: 40px 0 80px; }
+    .pb-wrap { max-width: 820px; margin: 0 auto; }
+    .guide-box { padding: 18px 20px; margin-bottom: 22px; border-color: rgba(34, 211, 238, 0.3); }
+    .guide-box h2 { font-size: 1rem; margin-bottom: 6px; color: var(--accent-cyan); }
+    .guide-box p { font-size: 0.9rem; color: var(--text-secondary); }
+    .search-bar { margin-bottom: 20px; }
+    .search-bar input {
+      width: 100%;
+      background: rgba(15, 20, 34, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 13px 16px;
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    .search-bar input:focus { outline: none; border-color: var(--accent-cyan); }
+    .phrase-list { display: grid; gap: 12px; }
+    .phrase-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .phrase-en { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
+    .phrase-uz { color: var(--text-secondary); font-size: 0.92rem; }
+    .phrase-cat { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; margin-bottom: 4px; display: block; }
+    .speak-pill {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--accent-cyan);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .speak-pill:hover { background: var(--accent-cyan); color: #06080f; }
+    @media (max-width: 600px) {
+      .phrase-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.dev</span></span>
+      </a>
+      <a href="index.html#projects" class="btn btn-sm btn-secondary">← Bosh sahifaga qaytish</a>
+    </div>
+  </header>
+
+  <main class="pb-main">
+    <div class="container pb-wrap">
+      <div class="section-head" style="margin-bottom: 24px;">
+        <span class="section-tag">BILINGUAL PHRASEBOOK</span>
+        <h1 class="section-title">Ikki Tilli Iboralar Lug'ati</h1>
+      </div>
+
+      <section class="glass-card guide-box">
+        <h2>Qisqa yo'riqnoma</h2>
+        <p>
+          1) Qidiruv maydoniga inglizcha yoki o'zbekcha so'z yozing. 2) Har bir ibora yonidagi "🔊 Talaffuz" tugmasini bosib to'g'ri aytilishini tinglang.
+        </p>
+      </section>
+
+      <div class="search-bar" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <input type="search" id="searchInput" placeholder="Ibora qidirish (inglizcha yoki o'zbekcha)..." style="flex: 1; min-width: 220px;" />
+        <select id="voiceSelect" aria-label="Ovoz tanlash" style="background: rgba(15, 20, 34, 0.9); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; max-width: 260px;"></select>
+      </div>
+
+      <div class="phrase-list" id="phraseList"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="speech.js"></script>
+  <script>
+    (() => {
+      const phrases = [
+        { cat: "Kundalik", en: "Could you help me, please?", uz: "Iltimos, menga yordam bera olasizmi?" },
+        { cat: "Kundalik", en: "How much does this cost?", uz: "Bu qancha turadi?" },
+        { cat: "Kundalik", en: "I am learning programming.", uz: "Men dasturlashni o'rganyapman." },
+        { cat: "IT & Kod", en: "Let's deploy the website.", uz: "Keling, veb-saytni ishga tushiramiz." },
+        { cat: "IT & Kod", en: "Clean code is easy to read.", uz: "Toza kodni o'qish oson." },
+        { cat: "IT & Kod", en: "Where is the bug in this function?", uz: "Bu funksiyadagi xato qayerda?" },
+        { cat: "O'qish", en: "Practice makes perfect.", uz: "Mashq mukammallikka yetaklaydi." },
+        { cat: "O'qish", en: "Can you repeat that slowly?", uz: "Shuni sekinroq qaytara olasizmi?" },
+        { cat: "Sayohat", en: "Where is the nearest station?", uz: "Eng yaqin bekat qayerda?" },
+        { cat: "Sayohat", en: "I would like a cup of tea.", uz: "Menga bir piyola choy bering." }
+      ];
+
+      const searchInput = document.getElementById("searchInput");
+      const voiceSelect = document.getElementById("voiceSelect");
+      const phraseList = document.getElementById("phraseList");
+      const toastEl = document.getElementById("toast");
+
+      if (window.MashhuraSpeech) {
+        window.MashhuraSpeech.initVoiceSelect(voiceSelect);
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+      }
+
+      function speak(text) {
+        if (window.MashhuraSpeech) {
+          window.MashhuraSpeech.speakEnglish(text, voiceSelect, () => {
+            showToast("Brauzeringiz ovozli talaffuzni qo'llab-quvvatlamaydi.");
+          });
+        }
+      }
+
+      function render(query = "") {
+        const q = query.trim().toLowerCase();
+        const filtered = phrases.filter(
+          (p) => p.en.toLowerCase().includes(q) || p.uz.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)
+        );
+
+        phraseList.innerHTML = "";
+        if (filtered.length === 0) {
+          phraseList.innerHTML = `<p style="text-align:center; color: var(--text-secondary);">Mos ibora topilmadi.</p>`;
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const card = document.createElement("article");
+          card.className = "glass-card phrase-card";
+
+          const left = document.createElement("div");
+          left.innerHTML = `
+            <span class="phrase-cat">${p.cat}</span>
+            <div class="phrase-en">${p.en}</div>
+            <div class="phrase-uz">${p.uz}</div>
+          `;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "speak-pill";
+          btn.textContent = "🔊 Talaffuz";
+          btn.addEventListener("click", () => speak(p.en));
+
+          card.appendChild(left);
+          card.appendChild(btn);
+          phraseList.appendChild(card);
+        });
+      }
+
+      searchInput.addEventListener("input", (e) => render(e.target.value));
+      render();
+    })();
+  </script>
+</body>
+</html>

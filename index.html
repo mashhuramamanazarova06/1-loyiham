@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mashhura English — Interactive Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.eng</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#home" data-i18n="nav.home">Bosh sahifa</a>
+        <a href="#level-test" data-i18n="nav.test">Daraja testi</a>
+        <a href="#courses" data-i18n="nav.courses">Kurslar</a>
+        <a href="#results" data-i18n="nav.results">Natijalarim</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menuToggle"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Home Section -->
+    <section id="home" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span data-i18n="hero.badge">100% Bepul • A1–B2 • O'zbek &amp; English</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-i18n="hero.title1">Ingliz tilini</span>
+            <span class="gradient-text" data-i18n="hero.title2">tizimli va bepul</span>
+            <span data-i18n="hero.title3">o'rganing</span>
+          </h1>
+
+          <p class="hero-desc" data-i18n="hero.desc">
+            20 savollik daraja testi bilan bilimingizni aniqlang, A1 va A2 kurslarida qisqa darslar hamda testlar orqali mashq qiling va barcha natijalaringizni kuzatib boring.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#level-test" class="btn btn-primary" data-i18n="hero.ctaTest">
+              Daraja testini topshirish →
+            </a>
+            <a href="#courses" class="btn btn-secondary" data-i18n="hero.ctaCourses">
+              Kurslarga o'tish
+            </a>
+          </div>
+        </div>
+
+        <div class="glass-card hero-summary-card">
+          <span class="section-tag" data-i18n="hero.cardTag">SIZNING HOLATINGIZ</span>
+          <h2 id="heroLevelTitle" data-i18n="hero.noLevel">Daraja aniqlanmagan</h2>
+          <p id="heroLevelSub" class="hero-summary-sub" data-i18n="hero.noLevelSub">
+            Boshlash uchun 20 savollik daraja testini topshiring yoki A1 kursidan boshlang.
+          </p>
+          <div class="hero-real-stats">
+            <div class="real-stat-box">
+              <strong id="heroA1Stat">0 / 5</strong>
+              <span data-i18n="hero.a1Label">A1 darslar</span>
+            </div>
+            <div class="real-stat-box">
+              <strong id="heroA2Stat">0 / 5</strong>
+              <span data-i18n="hero.a2Label">A2 darslar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Test Section (20 Questions A1-B2) -->
+    <section id="level-test" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="test.tag">DARAJA TESTI (A1–B2)</span>
+          <h2 class="section-title" data-i18n="test.title">20 Savollik Bilim Darajasi Testi</h2>
+          <p class="section-subtitle" data-i18n="test.subtitle">
+            Grammatika va lug'at bo'yicha 20 ta savolga javob bering. Oxirida CEFR darajangiz (A1–B2) va shaxsiy tavsiya beriladi.
+          </p>
+        </div>
+
+        <div class="glass-card test-container" id="testContainer">
+          <!-- Intro -->
+          <div id="testIntro" class="test-intro">
+            <p data-i18n="test.introDesc">
+              Test 20 ta savoldan iborat (A1 dan B2 gacha). Vaqt cheklanmagan. Tayyor bo'lsangiz boshlang!
+            </p>
+            <button type="button" class="btn btn-primary" id="startTestBtn" data-i18n="test.startBtn">
+              Testni boshlash
+            </button>
+          </div>
+
+          <!-- Active Question -->
+          <div id="testActive" style="display: none;">
+            <div class="test-top-bar">
+              <span class="section-tag" id="testProgressLabel" style="margin-bottom: 0;">1 / 20</span>
+              <span class="tag-chip" id="testLevelBadge">A1</span>
+            </div>
+            <div class="progress-track" style="margin: 12px 0 22px;">
+              <div class="progress-fill" id="testProgressFill" style="width: 5%;"></div>
+            </div>
+            <h3 class="test-question" id="testQuestionText"></h3>
+            <div class="quiz-options" id="testOptions"></div>
+          </div>
+
+          <!-- Result -->
+          <div id="testResult" style="display: none; text-align: center;">
+            <span class="section-tag" data-i18n="test.resultTag">TEST NATIJASI</span>
+            <div class="result-level-badge" id="resultLevelBadge">A1</div>
+            <h3 id="resultScoreLine" style="margin-bottom: 10px;"></h3>
+            <p id="resultAdvice" class="section-subtitle" style="margin-bottom: 22px;"></p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <a href="#courses" class="btn btn-primary" id="goRecommendedBtn" data-i18n="test.goCourseBtn">
+                Kursni boshlash →
+              </a>
+              <button type="button" class="btn btn-secondary" id="retakeTestBtn" data-i18n="test.retakeBtn">
+                Qayta topshirish
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses Section (A1 & A2, 5 lessons each) -->
+    <section id="courses" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="courses.tag">KURSLAR</span>
+          <h2 class="section-title" data-i18n="courses.title">A1 va A2 Ingliz Tili Kurslari</h2>
+          <p class="section-subtitle" data-i18n="courses.subtitle">
+            Har bir kursda 5 tadan qisqa dars, misollar (talaffuzi bilan) va kichik test mavjud. Hammasi bepul!
+          </p>
+        </div>
+
+        <div class="course-tabs" role="tablist">
+          <button type="button" class="filter-btn active" data-course="A1" id="tabA1Btn">
+            A1 — Boshlang'ich (5 dars)
+          </button>
+          <button type="button" class="filter-btn" data-course="A2" id="tabA2Btn">
+            A2 — Asosiy (5 dars)
+          </button>
+        </div>
+
+        <div class="lessons-grid" id="courseLessonsGrid"></div>
+      </div>
+    </section>
+
+    <!-- My Results Section -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="results.tag">NATIJALARIM</span>
+          <h2 class="section-title" data-i18n="results.title">Sizning O'quv Natijalaringiz</h2>
+          <p class="section-subtitle" data-i18n="results.subtitle">
+            Barcha natijalar brauzeringiz xotirasida saqlanadi.
+          </p>
+        </div>
+
+        <div class="results-grid">
+          <div class="glass-card result-summary-card">
+            <span class="section-tag" data-i18n="results.testCardTag">DARAJA TESTI</span>
+            <div class="result-big-val" id="resTestLevel">—</div>
+            <p id="resTestScore" class="result-sub"></p>
+          </div>
+          <div class="glass-card result-summary-card">
+            <span class="section-tag">A1 KURS</span>
+            <div class="result-big-val" id="resA1Progress">0 / 5</div>
+            <p class="result-sub" data-i18n="results.completedLabel">Tugallangan darslar</p>
+          </div>
+          <div class="glass-card result-summary-card">
+            <span class="section-tag">A2 KURS</span>
+            <div class="result-big-val" id="resA2Progress">0 / 5</div>
+            <p class="result-sub" data-i18n="results.completedLabel">Tugallangan darslar</p>
+          </div>
+        </div>
+
+        <div class="glass-card results-history-card">
+          <div class="results-history-head">
+            <h3 data-i18n="results.historyTitle">Tugallangan darslar ro'yxati</h3>
+            <button type="button" class="btn btn-sm btn-secondary" id="resetProgressBtn" data-i18n="results.resetBtn">
+              Natijalarni tozalash
+            </button>
+          </div>
+          <div id="resultsHistoryList" class="results-history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Existing Apps / Tools Section (Preserved!) -->
+    <section id="tools" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="tools.tag">QO'SHIMCHA ILOVALAR</span>
+          <h2 class="section-title" data-i18n="tools.title">Foydali O'quv va Dasturlash Ilovalari</h2>
+          <p class="section-subtitle" data-i18n="tools.subtitle">
+            Barcha mavjud ilovalaringizdan istalgancha bepul foydalanishingiz mumkin.
+          </p>
+        </div>
+
+        <div class="projects-grid" id="toolsGrid"></div>
+      </div>
+    </section>
+
+    <!-- New Subjects: Coding & Math -->
+    <section id="subjects" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="subjects.tag">YANGI BO'LIMLAR</span>
+          <h2 class="section-title" data-i18n="subjects.title">Dasturlash va Matematika</h2>
+          <p class="section-subtitle" data-i18n="subjects.subtitle">
+            Ingliz tilidan tashqari amaliy kodlash mashqlari va 11-sinf / SAT matematika masalalari.
+          </p>
+        </div>
+
+        <div class="lessons-grid">
+          <article class="project-card glass-card glow-card">
+            <div class="project-thumb" style="background: linear-gradient(135deg, #0f172a, #0284c7);">
+              <span class="project-thumb-emoji">💻</span>
+            </div>
+            <div class="project-body">
+              <span class="project-cat" data-i18n="subjects.codeCat">Dasturlash • 6 mashq</span>
+              <h3 data-i18n="subjects.codeTitle">HTML, CSS &amp; JavaScript Amaliyoti</h3>
+              <p data-i18n="subjects.codeDesc">
+                Kod yozing, natijani jonli ko'ring, maslahat oling va javobingizni tekshiring. 1–3-mashqlar bepul!
+              </p>
+              <a href="coding.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish →</a>
+            </div>
+          </article>
+
+          <article class="project-card glass-card glow-card">
+            <div class="project-thumb" style="background: linear-gradient(135deg, #312e81, #7c3aed);">
+              <span class="project-thumb-emoji">📐</span>
+            </div>
+            <div class="project-body">
+              <span class="project-cat" data-i18n="subjects.mathCat">Matematika • 11-sinf &amp; SAT</span>
+              <h3 data-i18n="subjects.mathTitle">Algebra, Funksiyalar &amp; Geometriya</h3>
+              <p data-i18n="subjects.mathDesc">
+                6 ta amaliy masala, javobni tekshirish va bosqichma-bosqich tushuntirilgan yechimlar. 1–3-masalalar bepul!
+              </p>
+              <a href="math.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        © 2026 <strong>Mashhura.eng</strong> —
+        <span data-i18n="footer.rights">Bepul ingliz tili o'rganish platformasi.</span>
+      </p>
+      <a href="#home" class="back-to-top" data-i18n="footer.top">Yuqoriga ↑</a>
+    </div>
+  </footer>
+
+  <!-- Course Lesson & Mini-Quiz Modal -->
+  <div class="modal-backdrop" id="lessonModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-content glass-card lesson-modal-box">
+      <button type="button" class="modal-close" id="lessonModalClose" aria-label="Close">✕</button>
+      <div class="modal-body">
+        <span class="modal-category" id="lmLevelTag">A1</span>
+        <h3 id="lmTitle" style="margin-bottom: 10px;"></h3>
+
+        <!-- Lesson Content -->
+        <div id="lmContentView">
+          <p id="lmExplanation" style="color: var(--text-secondary); margin-bottom: 16px;"></p>
+          <div id="lmExamples" class="lm-examples"></div>
+          <button type="button" class="btn btn-primary btn-full" id="lmStartQuizBtn" data-i18n="lesson.startQuiz">
+            Kichik testni boshlash (4 savol) →
+          </button>
+        </div>
+
+        <!-- Lesson Mini-Quiz -->
+        <div id="lmQuizView" style="display: none;">
+          <span class="section-tag" id="lmQuizProgress">1 / 4</span>
+          <h4 id="lmQuizQuestion" style="font-size: 1.15rem; margin: 8px 0 16px;"></h4>
+          <div id="lmQuizOptions" class="quiz-options"></div>
+        </div>
+
+        <!-- Lesson Quiz Result -->
+        <div id="lmResultView" style="display: none; text-align: center;">
+          <div class="result-level-badge" id="lmScoreBadge">4 / 4</div>
+          <p id="lmResultMsg" style="color: var(--text-secondary); margin-bottom: 18px;"></p>
+          <button type="button" class="btn btn-primary" id="lmDoneBtn" data-i18n="lesson.doneBtn">
+            Yopish va saqlash
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="speech.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

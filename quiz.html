@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>So'z Testi — Mashhura.eng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .qz-main { padding: 40px 0 80px; }
+    .qz-wrap { max-width: 680px; margin: 0 auto; }
+    .guide-box { padding: 16px 20px; margin-bottom: 24px; border-color: rgba(34, 211, 238, 0.3); }
+    .guide-box h2 { font-size: 1rem; margin-bottom: 4px; color: var(--accent-cyan); }
+    .guide-box p { font-size: 0.9rem; color: var(--text-secondary); }
+    .qz-card { padding: 30px 24px; }
+    .qz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .qz-word-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 22px; flex-wrap: wrap; }
+    .qz-word { font-family: "Space Grotesk", sans-serif; font-size: clamp(1.7rem, 4.5vw, 2.3rem); font-weight: 700; }
+    .qz-result { text-align: center; padding: 12px 0; }
+    .qz-score { font-family: "Space Grotesk", sans-serif; font-size: 2.6rem; font-weight: 700; color: var(--accent-cyan); margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.eng</span></span>
+      </a>
+      <a href="index.html#tools" class="btn btn-sm btn-secondary">← Bosh sahifaga qaytish</a>
+    </div>
+  </header>
+
+  <main class="qz-main">
+    <div class="container qz-wrap">
+      <div class="section-head" style="margin-bottom: 22px;">
+        <span class="section-tag">SO'Z TESTI</span>
+        <h1 class="section-title">10 Savollik Lug'at Testi</h1>
+      </div>
+
+      <section class="glass-card guide-box">
+        <h2>Qisqa yo'riqnoma</h2>
+        <p>
+          Flashcards kursidagi so'zlar asosida 10 ta savol beriladi. Inglizcha so'zning to'g'ri o'zbekcha tarjimasini tanlang — to'g'ri javob yashil, xato javob qizil rangda ko'rinadi.
+        </p>
+      </section>
+
+      <section class="glass-card qz-card">
+        <div id="quizActiveView">
+          <div class="qz-top">
+            <span class="section-tag" id="qzProgressTag" style="margin-bottom: 0;">1 / 10</span>
+            <span class="tag-chip" id="qzLiveScore">To'g'ri: 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="qzProgressBar" style="width: 10%;"></div>
+          </div>
+
+          <div class="qz-word-row">
+            <div class="qz-word" id="qzWord">Hello</div>
+            <button type="button" class="btn btn-sm btn-secondary" id="qzSpeakBtn">🔊 Talaffuz</button>
+          </div>
+
+          <div class="quiz-options" id="qzOptions"></div>
+        </div>
+
+        <div class="qz-result" id="quizResultView" style="display: none;">
+          <span class="section-tag">TEST YAKUNLANDI</span>
+          <h2 id="qzResultTitle">Natijangiz</h2>
+          <div class="qz-score" id="qzFinalScore">0 / 10</div>
+          <p class="section-subtitle" id="qzFinalDesc" style="margin-bottom: 22px;"></p>
+          <button type="button" class="btn btn-primary" id="qzRestartBtn">
+            ↺ Qayta boshlash
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="speech.js"></script>
+  <script>
+    (() => {
+      // Flashcards ilovasidagi barcha 100 ta so'z
+      const vocabulary = [
+        { en: "Hello", uz: "Salom" }, { en: "Good morning", uz: "Xayrli tong" }, { en: "Thank you", uz: "Rahmat" },
+        { en: "Please", uz: "Iltimos" }, { en: "Excuse me", uz: "Kechirasiz" }, { en: "Goodbye", uz: "Xayr" },
+        { en: "Welcome", uz: "Xush kelibsiz" }, { en: "How are you?", uz: "Qalaysiz?" }, { en: "Nice to meet you", uz: "Tanishganimdan xursandman" },
+        { en: "See you soon", uz: "Tez orada ko'rishamiz" },
+        { en: "Mother", uz: "Ona" }, { en: "Father", uz: "Ota" }, { en: "Sister", uz: "Opa / Singil" },
+        { en: "Brother", uz: "Aka / Uka" }, { en: "Friend", uz: "Do'st" }, { en: "Family", uz: "Oila" },
+        { en: "Parents", uz: "Ota-ona" }, { en: "Child", uz: "Bola" }, { en: "Neighbor", uz: "Qo'shni" },
+        { en: "Together", uz: "Birgalikda" },
+        { en: "Code", uz: "Kod" }, { en: "Developer", uz: "Dasturchi" }, { en: "Variable", uz: "O'zgaruvchi" },
+        { en: "Function", uz: "Funksiya" }, { en: "Browser", uz: "Brauzer" }, { en: "Website", uz: "Veb-sayt" },
+        { en: "Button", uz: "Tugma" }, { en: "Database", uz: "Ma'lumotlar bazasi" }, { en: "Error", uz: "Xato" },
+        { en: "Success", uz: "Muvaffaqiyat" },
+        { en: "Airport", uz: "Aeroport" }, { en: "Ticket", uz: "Chipta" }, { en: "Passport", uz: "Pasport" },
+        { en: "Hotel", uz: "Mehmonxona" }, { en: "Map", uz: "Xarita" }, { en: "Luggage", uz: "Yuk" },
+        { en: "Train", uz: "Poyezd" }, { en: "Street", uz: "Ko'cha" }, { en: "Left", uz: "Chapga" },
+        { en: "Right", uz: "O'ngga" },
+        { en: "Water", uz: "Suv" }, { en: "Bread", uz: "Non" }, { en: "Coffee", uz: "Qahva" },
+        { en: "Tea", uz: "Choy" }, { en: "Menu", uz: "Menyu" }, { en: "Delicious", uz: "Mazali" },
+        { en: "Breakfast", uz: "Nonushta" }, { en: "Dinner", uz: "Kechki ovqat" }, { en: "Fruit", uz: "Meva" },
+        { en: "Bill", uz: "Hisob" },
+        { en: "Office", uz: "Ofis" }, { en: "Meeting", uz: "Uchrashuv" }, { en: "Project", uz: "Loyiha" },
+        { en: "Goal", uz: "Maqsad" }, { en: "Team", uz: "Jamoa" }, { en: "Skill", uz: "Ko'nikma" },
+        { en: "Salary", uz: "Maosh" }, { en: "Experience", uz: "Tajriba" }, { en: "Resume", uz: "Rezyume" },
+        { en: "Deadline", uz: "Muddat" },
+        { en: "Network", uz: "Tarmoq" }, { en: "Password", uz: "Parol" }, { en: "Download", uz: "Yuklab olish" },
+        { en: "Upload", uz: "Yuklash" }, { en: "Screen", uz: "Ekran" }, { en: "Keyboard", uz: "Klaviatura" },
+        { en: "Update", uz: "Yangilash" }, { en: "Cloud", uz: "Bulutli xotira" }, { en: "Security", uz: "Xavfsizlik" },
+        { en: "Application", uz: "Ilova" },
+        { en: "Happy", uz: "Baxtli" }, { en: "Excited", uz: "Hayajonlangan" }, { en: "Confident", uz: "Ishonchli" },
+        { en: "Curious", uz: "Qiziquvchan" }, { en: "Learn", uz: "O'rganmoq" }, { en: "Create", uz: "Yaratmoq" },
+        { en: "Think", uz: "O'ylamoq" }, { en: "Listen", uz: "Tinglamoq" }, { en: "Speak", uz: "Gapirmoq" },
+        { en: "Improve", uz: "Yaxshilamoq" },
+        { en: "Sun", uz: "Quyosh" }, { en: "Rain", uz: "Yomg'ir" }, { en: "Snow", uz: "Qor" },
+        { en: "Wind", uz: "Shamol" }, { en: "Mountain", uz: "Tog'" }, { en: "River", uz: "Daryo" },
+        { en: "Tree", uz: "Daraxt" }, { en: "Sky", uz: "Osmon" }, { en: "Spring", uz: "Bahor" },
+        { en: "Warm", uz: "Iliq" },
+        { en: "Agreement", uz: "Kelishuv" }, { en: "Client", uz: "Mijoz" }, { en: "Partner", uz: "Hamkor" },
+        { en: "Price", uz: "Narx" }, { en: "Discount", uz: "Chegirma" }, { en: "Quality", uz: "Sifat" },
+        { en: "Strategy", uz: "Strategiya" }, { en: "Profit", uz: "Foyda" }, { en: "Market", uz: "Bozor" },
+        { en: "Growth", uz: "O'sish" }
+      ];
+
+      const TOTAL_QUESTIONS = 10;
+      let questions = [];
+      let qIdx = 0;
+      let score = 0;
+
+      const quizActiveView = document.getElementById("quizActiveView");
+      const quizResultView = document.getElementById("quizResultView");
+      const qzProgressTag = document.getElementById("qzProgressTag");
+      const qzLiveScore = document.getElementById("qzLiveScore");
+      const qzProgressBar = document.getElementById("qzProgressBar");
+      const qzWord = document.getElementById("qzWord");
+      const qzSpeakBtn = document.getElementById("qzSpeakBtn");
+      const qzOptions = document.getElementById("qzOptions");
+      const qzResultTitle = document.getElementById("qzResultTitle");
+      const qzFinalScore = document.getElementById("qzFinalScore");
+      const qzFinalDesc = document.getElementById("qzFinalDesc");
+      const qzRestartBtn = document.getElementById("qzRestartBtn");
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function startQuiz() {
+        const picked = shuffle(vocabulary).slice(0, TOTAL_QUESTIONS);
+        questions = picked.map((target) => {
+          const wrong = shuffle(vocabulary.filter((w) => w.en !== target.en))
+            .slice(0, 3)
+            .map((w) => w.uz);
+          return {
+            en: target.en,
+            correct: target.uz,
+            options: shuffle([target.uz, ...wrong])
+          };
+        });
+        qIdx = 0;
+        score = 0;
+        quizActiveView.style.display = "block";
+        quizResultView.style.display = "none";
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = questions[qIdx];
+        qzProgressTag.textContent = `${qIdx + 1} / ${TOTAL_QUESTIONS}`;
+        qzLiveScore.textContent = `To'g'ri: ${score}`;
+        qzProgressBar.style.width = `${((qIdx + 1) / TOTAL_QUESTIONS) * 100}%`;
+        qzWord.textContent = q.en;
+
+        qzOptions.innerHTML = "";
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleAnswer(btn, opt, q.correct));
+          qzOptions.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(clickedBtn, chosen, correct) {
+        const all = qzOptions.querySelectorAll(".quiz-opt");
+        all.forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === correct) b.classList.add("correct");
+        });
+
+        if (chosen === correct) {
+          score++;
+        } else {
+          clickedBtn.classList.add("wrong");
+        }
+
+        setTimeout(() => {
+          qIdx++;
+          if (qIdx < TOTAL_QUESTIONS) {
+            renderQuestion();
+          } else {
+            showResult();
+          }
+        }, 700);
+      }
+
+      function showResult() {
+        quizActiveView.style.display = "none";
+        quizResultView.style.display = "block";
+        const pct = Math.round((score / TOTAL_QUESTIONS) * 100);
+        qzResultTitle.textContent = score >= 8 ? "Ajoyib natija!" : score >= 5 ? "Yaxshi harakat!" : "Yana mashq qiling!";
+        qzFinalScore.textContent = `${score} / ${TOTAL_QUESTIONS}`;
+        qzFinalDesc.textContent = `Siz ${pct}% to'g'ri javob berdingiz.`;
+      }
+
+      qzSpeakBtn.addEventListener("click", () => {
+        if (window.MashhuraSpeech && questions[qIdx]) {
+          window.MashhuraSpeech.speakEnglish(questions[qIdx].en, null);
+        }
+      });
+
+      qzRestartBtn.addEventListener("click", startQuiz);
+      startQuiz();
+    })();
+  </script>
+</body>
+</html>

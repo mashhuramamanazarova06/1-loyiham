@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot Kursi — Mashhura.dev</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .course-main {
+      padding: 36px 0 84px;
+    }
+
+    .course-hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 36px;
+    }
+
+    .course-hero .section-title {
+      margin-bottom: 12px;
+    }
+
+    .course-hero .section-subtitle {
+      margin-bottom: 24px;
+    }
+
+    .btn-hero-start {
+      padding: 16px 34px;
+      font-size: 1.08rem;
+      border-radius: 14px;
+    }
+
+    .course-progress-bar {
+      margin: 26px auto 0;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-indigo), var(--accent-cyan));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* 3-Step Guide Banner */
+    .guide-banner {
+      padding: 24px;
+      margin-bottom: 34px;
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .guide-head h2 {
+      font-size: 1.15rem;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .guide-step {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .guide-step h3 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .guide-step p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* Lessons Grid */
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .lesson-card {
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+    }
+
+    .lesson-card.locked {
+      opacity: 0.82;
+    }
+
+    .lesson-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .lesson-num-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      display: grid;
+      place-items: center;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .lesson-info h3 {
+      font-size: 1.05rem;
+      margin-bottom: 3px;
+    }
+
+    .lesson-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .lesson-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-free {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-pro {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+
+    .badge-done {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+
+    /* Study & Quiz View */
+    .study-view {
+      max-width: 680px;
+      margin: 0 auto;
+      display: none;
+    }
+
+    .study-view.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .study-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .flashcard-stage {
+      perspective: 1100px;
+      margin-bottom: 20px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 260px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.16), rgba(15, 20, 34, 0.94));
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .fc-lang-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      margin-bottom: 10px;
+    }
+
+    .fc-word {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .fc-hint {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .speak-btn {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--accent-cyan);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .study-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-box {
+      padding: 28px;
+      display: none;
+    }
+
+    .quiz-box.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .quiz-q {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.4rem;
+      margin: 10px 0 20px;
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+    }
+
+    .quiz-result {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .quiz-score {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin: 10px 0;
+    }
+
+    .pro-modal-body {
+      padding: 32px 26px;
+      text-align: center;
+    }
+
+    .pro-lock-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .guide-steps,
+      .lessons-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-actions {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Mashhura<span class="accent-text">.dev</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm btn-secondary" id="toggleGuideBtn" data-i18n="nav.guide">
+          Yo'riqnoma
+        </button>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="index.html#projects" class="btn btn-sm btn-secondary" data-i18n="nav.home">
+          ← Bosh sahifa
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="course-main">
+    <div class="container">
+      <!-- Course Overview -->
+      <div id="courseHomeView">
+        <section class="course-hero">
+          <span class="section-tag" data-i18n="hero.tag">POLYGLOT O'RGANISH KURSI</span>
+          <h1 class="section-title" data-i18n="hero.title">10 Darsda 100 ta Inglizcha So'z</h1>
+          <p class="section-subtitle" data-i18n="hero.subtitle">
+            Mavzular bo'yicha tuzilgan interaktiv darslar, talaffuz va har bir dars oxirida kichik test!
+          </p>
+          <button type="button" class="btn btn-primary btn-hero-start" id="freeStartBtn" data-i18n="hero.startBtn">
+            🚀 Bepul boshlash
+          </button>
+
+          <div class="course-progress-bar">
+            <div class="progress-top">
+              <span data-i18n="hero.progressLabel">O'rganilgan darslar</span>
+              <span id="progressText">0 / 10</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-Step Guide (shown for first-time visitors or via Guide button) -->
+        <section class="glass-card guide-banner" id="guideBanner" style="display: none;">
+          <div class="guide-head">
+            <h2 data-i18n="guide.title">Qanday boshlash kerak? (3 qadam)</h2>
+            <button type="button" class="btn btn-sm btn-secondary" id="closeGuideBtn" data-i18n="guide.close">
+              Tushunarli ✕
+            </button>
+          </div>
+          <div class="guide-steps">
+            <div class="guide-step">
+              <span class="step-num">1</span>
+              <h3 data-i18n="guide.s1Title">Bepul darsni tanlang</h3>
+              <p data-i18n="guide.s1Desc">1–3-darslar mutlaqo bepul. "Bepul boshlash" tugmasini bosing.</p>
+            </div>
+            <div class="guide-step">
+              <span class="step-num">2</span>
+              <h3 data-i18n="guide.s2Title">So'zlarni o'rganing</h3>
+              <p data-i18n="guide.s2Desc">Har bir darsda 10 ta so'z bor. Kartochkani bosing va talaffuzni tinglang.</p>
+            </div>
+            <div class="guide-step">
+              <span class="step-num">3</span>
+              <h3 data-i18n="guide.s3Title">Test topshiring</h3>
+              <p data-i18n="guide.s3Desc">Dars oxirida kichik test ishlang — natijangiz brauzerda saqlanadi.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 Lessons Grid -->
+        <section>
+          <div class="lessons-grid" id="lessonsGrid"></div>
+        </section>
+      </div>
+
+      <!-- Study & Quiz View -->
+      <section class="study-view" id="studyView">
+        <div class="study-topbar">
+          <button type="button" class="btn btn-sm btn-secondary" id="backToLessonsBtn" data-i18n="study.back">
+            ← Darslarga qaytish
+          </button>
+          <span class="section-tag" id="studyLessonTitle" style="margin-bottom: 0;"></span>
+          <button type="button" class="btn btn-sm btn-primary" id="startQuizNowBtn" data-i18n="study.quizBtn">
+            📝 Testni boshlash
+          </button>
+        </div>
+
+        <!-- Flashcard Stage -->
+        <div id="flashcardArea">
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcard" tabindex="0" role="button">
+              <div class="fc-face fc-front">
+                <span class="fc-lang-badge">English</span>
+                <div class="fc-word" id="frontWord"></div>
+                <span class="fc-hint" data-i18n="study.flipHint">Tarjimasini ko'rish uchun bosing</span>
+                <button type="button" class="speak-btn" id="speakBtn" data-i18n="study.speak">
+                  🔊 Talaffuzni eshitish
+                </button>
+              </div>
+              <div class="fc-face fc-back">
+                <span class="fc-lang-badge">O'zbekcha</span>
+                <div class="fc-word" id="backWord"></div>
+                <span class="fc-hint" data-i18n="study.flipBackHint">Ortga qaytarish uchun bosing</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="study-controls" style="margin-bottom: 14px;">
+            <button type="button" class="btn btn-secondary" id="prevWordBtn" data-i18n="study.prev">← Oldingi</button>
+            <span class="fc-counter" id="wordCounter">1 / 10</span>
+            <button type="button" class="btn btn-primary" id="nextWordBtn" data-i18n="study.next">Keyingi →</button>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <label for="voiceSelect" style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="study.voiceLabel">Ovoz:</label>
+            <select id="voiceSelect" style="background: rgba(15, 20, 34, 0.9); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 7px 12px; font-size: 0.85rem; max-width: 260px;"></select>
+          </div>
+        </div>
+
+        <!-- Quiz Box -->
+        <div class="glass-card quiz-box" id="quizBox">
+          <div id="quizQuestionArea">
+            <span class="section-tag" id="quizProgressTag">TEST • 1 / 5</span>
+            <h2 class="quiz-q" id="quizQuestionText"></h2>
+            <div class="quiz-options" id="quizOptions"></div>
+          </div>
+
+          <div class="quiz-result" id="quizResultArea" style="display: none;">
+            <span class="section-tag" data-i18n="quiz.doneTag">NATIJA</span>
+            <h2 id="quizResultTitle"></h2>
+            <div class="quiz-score" id="quizScoreText"></div>
+            <p class="section-subtitle" id="quizResultDesc" style="margin-bottom: 22px;"></p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary" id="retryQuizBtn" data-i18n="quiz.retry">
+                Qayta ishlash
+              </button>
+              <button type="button" class="btn btn-primary" id="finishLessonBtn" data-i18n="quiz.backLessons">
+                Darslarga qaytish
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="speech.js"></script>
+  <script src="flashcards.js"></script>
+</body>
+</html>
