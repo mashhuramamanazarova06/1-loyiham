@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{background:#14143a;color:#fff;font-family:sans-serif;text-align:center}
+  button{margin:8px;border:0;cursor:pointer;font-size:18px}
+  #box button{width:100px;height:100px;border-radius:50%;background:#ff5fa2;color:#fff}
+</style>
+<p>Daraja <b id="d">1</b> | Ball <b id="b">0</b></p>
+<h1 id="q">Tayyormisiz?</h1>
+<div id="box"><button onclick="play()">Boshlash</button></div>
+<script>
+const words=[["book","kitob"],["apple","olma"],["house","uy"],["water","suv"],["school","maktab"]];
+let score=0;
+function play(){
+  const w=words[Math.floor(Math.random()*words.length)];
+  q.textContent=w[0];
+  box.innerHTML="";
+  [...words].sort(()=>Math.random()-.5).forEach(x=>{
+    const e=document.createElement("button");
+    e.textContent=x[1];
+    e.onclick=()=>{
+      if(x!==w){e.style.background="gray";return}
+      b.textContent=++score;
+      d.textContent=1+Math.floor(score/5);
+      play();
+    };
+    box.appendChild(e);
+  });
+}
+</script>
