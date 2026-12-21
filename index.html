@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mashhura English — Interactive Learning Platform</title>
+  <title>PolyglotMashhura — Interactive Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -22,20 +22,26 @@
     <div class="container nav-inner">
       <a href="#home" class="logo">
         <span class="logo-dot"></span>
-        <span>Mashhura<span class="accent-text">.eng</span></span>
+        <span>Polyglot<span class="accent-text">Mashhura</span></span>
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
         <a href="#home" data-i18n="nav.home">Bosh sahifa</a>
         <a href="#level-test" data-i18n="nav.test">Daraja testi</a>
         <a href="#courses" data-i18n="nav.courses">Kurslar</a>
+        <a href="#pronunciation" data-i18n="nav.pronunciation">Talaffuz</a>
         <a href="#results" data-i18n="nav.results">Natijalarim</a>
       </nav>
 
       <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <div class="lang-switch">
+          <select id="langSelect" class="lang-select" aria-label="Language switcher">
+            <option value="uz">O'zbek (UZ)</option>
+            <option value="en">English (EN)</option>
+            <option value="kk">Қазақша (KK)</option>
+            <option value="tg">Тоҷикӣ (TG)</option>
+            <option value="prs">دری (PRS)</option>
+          </select>
         </div>
         <button
           type="button"
@@ -97,6 +103,14 @@
               <strong id="heroA2Stat">0 / 5</strong>
               <span data-i18n="hero.a2Label">A2 darslar</span>
             </div>
+            <div class="real-stat-box">
+              <strong id="heroB1Stat">0 / 5</strong>
+              <span data-i18n="hero.b1Label">B1 darslar</span>
+            </div>
+            <div class="real-stat-box">
+              <strong id="heroB2Stat">0 / 5</strong>
+              <span data-i18n="hero.b2Label">B2 darslar</span>
+            </div>
           </div>
         </div>
       </div>
@@ -135,6 +149,10 @@
             </div>
             <h3 class="test-question" id="testQuestionText"></h3>
             <div class="quiz-options" id="testOptions"></div>
+            <div class="quiz-feedback" id="testFeedback" style="display: none;">
+              <p id="testFeedbackText"></p>
+              <button type="button" class="btn btn-sm btn-primary" id="testNextBtn" data-i18n="quiz.nextBtn">Keyingi savol →</button>
+            </div>
           </div>
 
           <!-- Result -->
@@ -161,7 +179,7 @@
       <div class="container">
         <div class="section-head">
           <span class="section-tag" data-i18n="courses.tag">KURSLAR</span>
-          <h2 class="section-title" data-i18n="courses.title">A1 va A2 Ingliz Tili Kurslari</h2>
+          <h2 class="section-title" data-i18n="courses.title">A1–B2 Ingliz Tili Kurslari</h2>
           <p class="section-subtitle" data-i18n="courses.subtitle">
             Har bir kursda 5 tadan qisqa dars, misollar (talaffuzi bilan) va kichik test mavjud. Hammasi bepul!
           </p>
@@ -174,9 +192,60 @@
           <button type="button" class="filter-btn" data-course="A2" id="tabA2Btn">
             A2 — Asosiy (5 dars)
           </button>
+          <button type="button" class="filter-btn" data-course="B1" id="tabB1Btn">
+            B1 — O'rta (5 dars)
+          </button>
+          <button type="button" class="filter-btn" data-course="B2" id="tabB2Btn">
+            B2 — Yuqori-o'rta (5 dars)
+          </button>
         </div>
 
         <div class="lessons-grid" id="courseLessonsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Pronunciation Practice Section -->
+    <section id="pronunciation" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag" data-i18n="pron.tag">TALAFFUZ MASHQI</span>
+          <h2 class="section-title" data-i18n="pron.title">Talaffuzingizni Tekshiring</h2>
+          <p class="section-subtitle" data-i18n="pron.subtitle">
+            Iborani tinglang, mikrofon orqali ayting va qaysi so'zlarda xato borligini darhol ko'ring.
+          </p>
+        </div>
+
+        <div class="glass-card pron-card">
+          <div class="pron-topbar">
+            <span class="section-tag" id="pronCounter" style="margin-bottom: 0;">1 / 8</span>
+            <div class="pron-nav-btns">
+              <button type="button" class="btn btn-sm btn-secondary" id="pronPrevBtn" data-i18n="pron.prevBtn">← Oldingi</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="pronNextBtn" data-i18n="pron.nextBtn">Keyingi →</button>
+            </div>
+          </div>
+
+          <p class="pron-target" id="pronTargetText" dir="ltr">Hello, how are you?</p>
+
+          <div class="pron-actions">
+            <button type="button" class="btn btn-secondary" id="pronListenBtn" data-i18n="pron.listenBtn">🔊 Tinglash</button>
+            <button type="button" class="btn btn-primary" id="pronSpeakBtn" data-i18n="pron.speakBtn">🎤 Gapirish</button>
+          </div>
+
+          <div class="pron-notice" id="pronUnsupportedMsg" style="display: none;" data-i18n="pron.unsupported"></div>
+
+          <div class="pron-result" id="pronResultBox" style="display: none;">
+            <div class="pron-score-row">
+              <span data-i18n="pron.scoreLabel">Natija:</span>
+              <strong id="pronScoreValue" class="pron-score-badge">0%</strong>
+            </div>
+            <div class="pron-transcript-row">
+              <span class="pron-label" data-i18n="pron.youSaidLabel">Siz aytdingiz:</span>
+              <span id="pronTranscriptText" dir="ltr"></span>
+            </div>
+            <div class="pron-words-diff" id="pronWordsDiff" dir="ltr"></div>
+            <div class="pron-wrong-summary" id="pronWrongSummary"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -205,6 +274,16 @@
           <div class="glass-card result-summary-card">
             <span class="section-tag">A2 KURS</span>
             <div class="result-big-val" id="resA2Progress">0 / 5</div>
+            <p class="result-sub" data-i18n="results.completedLabel">Tugallangan darslar</p>
+          </div>
+          <div class="glass-card result-summary-card">
+            <span class="section-tag">B1 KURS</span>
+            <div class="result-big-val" id="resB1Progress">0 / 5</div>
+            <p class="result-sub" data-i18n="results.completedLabel">Tugallangan darslar</p>
+          </div>
+          <div class="glass-card result-summary-card">
+            <span class="section-tag">B2 KURS</span>
+            <div class="result-big-val" id="resB2Progress">0 / 5</div>
             <p class="result-sub" data-i18n="results.completedLabel">Tugallangan darslar</p>
           </div>
         </div>
@@ -283,7 +362,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>
-        © 2026 <strong>Mashhura.eng</strong> —
+        © 2026 <strong>PolyglotMashhura</strong> —
         <span data-i18n="footer.rights">Bepul ingliz tili o'rganish platformasi.</span>
       </p>
       <a href="#home" class="back-to-top" data-i18n="footer.top">Yuqoriga ↑</a>
@@ -312,6 +391,10 @@
           <span class="section-tag" id="lmQuizProgress">1 / 4</span>
           <h4 id="lmQuizQuestion" style="font-size: 1.15rem; margin: 8px 0 16px;"></h4>
           <div id="lmQuizOptions" class="quiz-options"></div>
+          <div class="quiz-feedback" id="lmQuizFeedback" style="display: none;">
+            <p id="lmQuizFeedbackText"></p>
+            <button type="button" class="btn btn-sm btn-primary" id="lmQuizNextBtn" data-i18n="quiz.nextBtn">Keyingi savol →</button>
+          </div>
         </div>
 
         <!-- Lesson Quiz Result -->
@@ -328,24 +411,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <section style="max-width:900px;margin:40px auto;padding:20px;color:#fff;">
-  <h2>☁️ AWS sinovlari</h2>
-  <p>Academy Sandbox'da sinaldi: Amazon S3 (bucket), AWS Lambda (kunSozi funksiyasi), Amazon CloudWatch (jurnal). Saytga hali ulanmagan.</p>
-</section>
-  
-
-<section>
-  ...yangi kod...
-</section>
-</body>
-</html>
-  ...eski kodlar...
-
-<section>
-  ...yangi kod...
-</section>
-</body>
-</html>
+  <script src="i18n.js"></script>
   <script src="speech.js"></script>
   <script src="app.js"></script>
 </body>
