@@ -1,181 +1,257 @@
-// Vercel Serverless Function: POST /api/chat
-// Requires AI_API_KEY in Vercel Environment Variables.
+(() => {
+  const LANG_KEY = "mashhura_lang";
+  const MAX_CONTEXT = 20;
 
-const ALLOWED_LEVELS = ["A1", "A2", "B1", "B2", "C1"];
-const ALLOWED_TOPICS = ["daily life", "travel", "food", "work", "school", "free talk"];
-const ALLOWED_LANGS = {
-  uz: "Uzbek",
-  en: "English",
-  kk: "Kazakh",
-  tg: "Tajik",
-  prs: "Dari"
-};
+  const topicsByLevel = {
+    A1: ["Greetings & Introductions", "Daily Routine", "Food & Ordering at a Cafe", "Family & Home", "Shopping & Prices"],
+    A2: ["Weekend Plans", "Travel & Directions", "Hobbies & Movies", "Health & Visiting a Doctor", "Past Memories"],
+    B1: ["Job Interview Practice", "Technology & Social Media", "Environment & Lifestyle", "Cultural Differences", "Learning Strategies"],
+    B2: ["Remote Work & Productivity", "Artificial Intelligence in Daily Life", "Global Travel & Tourism", "Media Literacy", "Career Goals"],
+    C1: ["Ethics of Automation", "Cross-Cultural Communication", "Urban Sustainability", "Leadership & Decision-Making", "Philosophy of Education"]
+  };
 
-const MAX_MESSAGES = 20;
-const MAX_CHARS = 500;
-const IP_LIMIT_PER_HOUR = 20;
-const HOUR_MS = 60 * 60 * 1000;
-
-// In-memory rate limiters (per warm serverless instance)
-const ipHits = new Map();
-let dailyCounter = { date: "", count: 0 };
-
-function getClientIp(req) {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.trim()) {
-    return fwd.split(",")[0].trim();
-  }
-  return (req.socket && req.socket.remoteAddress) || "unknown";
-}
-
-function checkRateLimits(req) {
-  const now = Date.now();
-  const today = new Date(now).toISOString().slice(0, 10);
-
-  // Global daily cap
-  const dailyCap = Number(process.env.DAILY_REQUEST_CAP || 500);
-  if (dailyCounter.date !== today) {
-    dailyCounter = { date: today, count: 0 };
-  }
-  if (dailyCap > 0 && dailyCounter.count >= dailyCap) {
-    return "Daily usage limit reached. Please try again tomorrow.";
+  function storageGet(key, fallback = "") {
+    try {
+      const val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (_) {
+      return fallback;
+    }
   }
 
-  // Per-IP hourly limit
-  const ip = getClientIp(req);
-  const recent = (ipHits.get(ip) || []).filter((ts) => now - ts < HOUR_MS);
-  if (recent.length >= IP_LIMIT_PER_HOUR) {
-    ipHits.set(ip, recent);
-    return "Too many requests from your IP. Please wait a bit and try again.";
+  function storageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (_) {}
   }
 
-  recent.push(now);
-  ipHits.set(ip, recent);
-  dailyCounter.count += 1;
-  return null;
-}
+  const i18n = window.I18N.translations;
+  let lang = window.I18N.normalizeLang(storageGet(LANG_KEY, "uz"));
+  let conversation = []; // Stores { role: "user" | "assistant", content: string }, capped to last 20 for API
+  let isSending = false;
+  let isListening = false;
+  let recognition = null;
 
-module.exports = async function handler(req, res) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed. Please use POST." });
+  // Elements
+  const langSelect = document.getElementById("langSelect");
+  const levelSelect = document.getElementById("chatLevelSelect");
+  const topicSelect = document.getElementById("chatTopicSelect");
+  const autoSpeakCheckbox = document.getElementById("chatAutoSpeak");
+  const clearChatBtn = document.getElementById("clearChatBtn");
+  const chatMessagesEl = document.getElementById("chatMessages");
+  const chatSpeechNotice = document.getElementById("chatSpeechNotice");
+  const chatForm = document.getElementById("chatForm");
+  const chatInput = document.getElementById("chatInput");
+  const chatMicBtn = document.getElementById("chatMicBtn");
+  const chatSendBtn = document.getElementById("chatSendBtn");
+  const toastEl = document.getElementById("toast");
+
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  const apiKey = process.env.AI_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({
-      error: "AI service is not configured yet. Please add AI_API_KEY in Vercel Environment Variables."
+  function populateTopics() {
+    const level = levelSelect.value || "A1";
+    const topics = topicsByLevel[level] || topicsByLevel.A1;
+    topicSelect.innerHTML = "";
+    topics.forEach((topic) => {
+      const opt = document.createElement("option");
+      opt.value = topic;
+      opt.textContent = topic;
+      topicSelect.appendChild(opt);
     });
   }
 
-  const rateError = checkRateLimits(req);
-  if (rateError) {
-    return res.status(429).json({ error: rateError });
+  function appendMessageBubble(role, text) {
+    const bubble = document.createElement("div");
+    bubble.className = `chat-bubble ${role === "user" ? "user" : "assistant"}`;
+
+    const content = document.createElement("p");
+    content.textContent = text;
+    content.setAttribute("dir", "ltr");
+    bubble.appendChild(content);
+
+    if (role === "assistant") {
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "btn btn-sm btn-secondary chat-speak-btn";
+      speakBtn.textContent = "🔊";
+      speakBtn.setAttribute("aria-label", "Listen");
+      speakBtn.addEventListener("click", () => speakReply(text));
+      bubble.appendChild(speakBtn);
+    }
+
+    chatMessagesEl.appendChild(bubble);
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
   }
 
-  try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const { level, topic, uiLanguage, messages, mode = "chat" } = body;
-
-    if (!ALLOWED_LEVELS.includes(level)) {
-      return res.status(400).json({ error: "Invalid level. Allowed: A1, A2, B1, B2, C1." });
+  function speakReply(text) {
+    if (!("speechSynthesis" in window) || !window.MashhuraSpeech) {
+      showToast(i18n[lang]["pron.noSynth"]);
+      return;
     }
-    if (!ALLOWED_TOPICS.includes(topic)) {
-      return res.status(400).json({ error: "Invalid topic selected." });
-    }
-    if (!Object.prototype.hasOwnProperty.call(ALLOWED_LANGS, uiLanguage)) {
-      return res.status(400).json({ error: "Invalid UI language." });
-    }
-    if (mode !== "chat" && mode !== "summary") {
-      return res.status(400).json({ error: "Invalid mode." });
-    }
-    if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
-      return res.status(400).json({ error: `Messages must be an array of 1 to ${MAX_MESSAGES} items.` });
-    }
-
-    const sanitizedMessages = [];
-    for (const m of messages) {
-      if (
-        !m ||
-        (m.role !== "user" && m.role !== "assistant") ||
-        typeof m.content !== "string"
-      ) {
-        return res.status(400).json({ error: "Each message must have a valid role and text content." });
-      }
-      const trimmed = m.content.trim();
-      if (!trimmed || trimmed.length > MAX_CHARS) {
-        return res.status(400).json({
-          error: `Each message must be between 1 and ${MAX_CHARS} characters.`
-        });
-      }
-      sanitizedMessages.push({ role: m.role, content: trimmed });
-    }
-
-    const langName = ALLOWED_LANGS[uiLanguage];
-    const levelGuidance =
-      level === "A1" || level === "A2"
-        ? "Use short sentences and simple, everyday vocabulary."
-        : level === "B1"
-        ? "Use clear intermediate sentences and common idioms."
-        : "Use richer vocabulary, natural expressions, and more nuanced phrasing.";
-
-    const systemPrompt =
-      mode === "summary"
-        ? [
-            `You are a friendly English tutor reviewing a ${level} practice conversation on "${topic}".`,
-            `Provide a concise, encouraging summary in ${langName} (or simple English with ${langName} notes if clearer) with exactly two sections:`,
-            `1) 3 things done well`,
-            `2) 3 mistakes to review (or 3 next-step tips if there were few mistakes).`,
-            `Keep each bullet short and practical.`
-          ].join(" ")
-        : [
-            `You are a friendly English tutor for Uzbek-speaking and Central Asian learners.`,
-            `Speak ONLY in English at CEFR level ${level}. ${levelGuidance}`,
-            `Topic: "${topic}". Stay on this topic.`,
-            `Keep your reply to 2-4 sentences and ALWAYS end with ONE follow-up question to keep the conversation going.`,
-            `If the learner makes a grammar or vocabulary mistake, first answer naturally, then add a short "Correction:" line with the corrected English sentence and a one-line explanation in ${langName}.`,
-            `If the learner writes in Uzbek or another non-English language, gently reply in simple English plus a short hint encouraging them to try in English.`,
-            `Refuse unsafe, adult, or off-topic requests politely and steer back to English practice. Never ask for personal data.`
-          ].join(" ");
-
-    const model = process.env.AI_MODEL || "gpt-4o-mini";
-
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model,
-        temperature: mode === "summary" ? 0.5 : 0.7,
-        max_tokens: mode === "summary" ? 380 : 260,
-        messages: [{ role: "system", content: systemPrompt }, ...sanitizedMessages]
-      })
+    window.MashhuraSpeech.speakEnglish(text, null, () => {
+      showToast(i18n[lang]["pron.noSynth"]);
     });
+  }
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return res.status(502).json({
-        error: "The AI tutor could not respond right now. Please try again in a moment."
+  function resetConversation() {
+    conversation = [];
+    chatMessagesEl.innerHTML = "";
+    const welcome = document.createElement("div");
+    welcome.className = "chat-bubble assistant system-welcome";
+    welcome.innerHTML = `<p>${i18n[lang]["chat.welcome"]}</p>`;
+    chatMessagesEl.appendChild(welcome);
+  }
+
+  async function sendMessage(text) {
+    const clean = (text || "").trim();
+    if (!clean || isSending) return;
+
+    isSending = true;
+    chatSendBtn.disabled = true;
+    chatInput.value = "";
+
+    conversation.push({ role: "user", content: clean });
+    if (conversation.length > MAX_CONTEXT) {
+      conversation = conversation.slice(-MAX_CONTEXT);
+    }
+    appendMessageBubble("user", clean);
+
+    const thinkingBubble = document.createElement("div");
+    thinkingBubble.className = "chat-bubble assistant";
+    thinkingBubble.innerHTML = `<p style="color: var(--text-secondary);">${i18n[lang]["chat.thinking"]}</p>`;
+    chatMessagesEl.appendChild(thinkingBubble);
+    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          level: levelSelect.value,
+          topic: topicSelect.value,
+          messages: conversation.slice(-MAX_CONTEXT)
+        })
       });
+
+      const data = await res.json().catch(() => ({}));
+      thinkingBubble.remove();
+
+      if (!res.ok || !data.reply) {
+        const errMsg = (data && data.error) || i18n[lang]["chat.error"];
+        appendMessageBubble("assistant", errMsg);
+      } else {
+        conversation.push({ role: "assistant", content: data.reply });
+        if (conversation.length > MAX_CONTEXT) {
+          conversation = conversation.slice(-MAX_CONTEXT);
+        }
+        appendMessageBubble("assistant", data.reply);
+        if (autoSpeakCheckbox.checked) {
+          speakReply(data.reply);
+        }
+      }
+    } catch (_) {
+      thinkingBubble.remove();
+      appendMessageBubble("assistant", i18n[lang]["chat.error"]);
+    } finally {
+      isSending = false;
+      chatSendBtn.disabled = false;
     }
-
-    const reply =
-      data &&
-      data.choices &&
-      data.choices[0] &&
-      data.choices[0].message &&
-      typeof data.choices[0].message.content === "string"
-        ? data.choices[0].message.content.trim()
-        : "";
-
-    if (!reply) {
-      return res.status(502).json({ error: "Empty response from AI tutor. Please try again." });
-    }
-
-    return res.status(200).json({ reply });
-  } catch (_) {
-    return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
-};
+
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendMessage(chatInput.value);
+  });
+
+  levelSelect.addEventListener("change", populateTopics);
+  clearChatBtn.addEventListener("click", resetConversation);
+
+  // Voice Input (Web Speech API SpeechRecognition)
+  if (!SpeechRecognitionAPI) {
+    chatSpeechNotice.style.display = "block";
+    chatMicBtn.disabled = true;
+  } else {
+    chatMicBtn.addEventListener("click", () => {
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      isListening = true;
+      chatMicBtn.classList.add("listening");
+      chatMicBtn.textContent = i18n[lang]["pron.listeningBtn"];
+
+      recognition.onresult = (event) => {
+        const transcript =
+          event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : "";
+        if (transcript.trim()) {
+          sendMessage(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        showToast(i18n[lang]["pron.micError"]);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        chatMicBtn.classList.remove("listening");
+        chatMicBtn.textContent = i18n[lang]["chat.micBtn"];
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {
+        isListening = false;
+        chatMicBtn.classList.remove("listening");
+        chatMicBtn.textContent = i18n[lang]["chat.micBtn"];
+      }
+    });
+  }
+
+  function applyLanguage(newLang) {
+    lang = window.I18N.normalizeLang(newLang);
+    storageSet(LANG_KEY, lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "prs" ? "rtl" : "ltr";
+
+    if (langSelect) langSelect.value = lang;
+
+    const dict = i18n[lang];
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (dict[key]) el.textContent = dict[key];
+    });
+
+    chatInput.placeholder = dict["chat.placeholder"];
+    if (isListening) {
+      chatMicBtn.textContent = dict["pron.listeningBtn"];
+    }
+
+    const welcomeEl = chatMessagesEl.querySelector(".system-welcome p");
+    if (welcomeEl) welcomeEl.textContent = dict["chat.welcome"];
+  }
+
+  if (langSelect) {
+    langSelect.addEventListener("change", () => applyLanguage(langSelect.value));
+  }
+
+  populateTopics();
+  resetConversation();
+  applyLanguage(lang);
+})();

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="uz" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-orb orb-1" aria-hidden="true"></div>
@@ -30,6 +31,7 @@
         <a href="#level-test" data-i18n="nav.test">Daraja testi</a>
         <a href="#courses" data-i18n="nav.courses">Kurslar</a>
         <a href="#pronunciation" data-i18n="nav.pronunciation">Talaffuz</a>
+        <a href="conversation.html" data-i18n="nav.conversation">Suhbat</a>
         <a href="#results" data-i18n="nav.results">Natijalarim</a>
       </nav>
 
@@ -43,13 +45,7 @@
             <option value="prs">دری (PRS)</option>
           </select>
         </div>
-        <button
-          type="button"
-          class="menu-toggle"
-          id="menuToggle"
-          aria-label="Toggle menu"
-          aria-expanded="false"
-        >
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
           <span></span>
           <span></span>
           <span></span>
@@ -75,7 +71,8 @@
           </h1>
 
           <p class="hero-desc" data-i18n="hero.desc">
-            20 savollik daraja testi bilan bilimingizni aniqlang, A1 va A2 kurslarida qisqa darslar hamda testlar orqali mashq qiling va barcha natijalaringizni kuzatib boring.
+            20 savollik daraja testi bilan bilimingizni aniqlang, A1 va A2 kurslarida qisqa darslar hamda testlar orqali
+            mashq qiling va barcha natijalaringizni kuzatib boring.
           </p>
 
           <div class="hero-cta">
@@ -123,7 +120,8 @@
           <span class="section-tag" data-i18n="test.tag">DARAJA TESTI (A1–B2)</span>
           <h2 class="section-title" data-i18n="test.title">20 Savollik Bilim Darajasi Testi</h2>
           <p class="section-subtitle" data-i18n="test.subtitle">
-            Grammatika va lug'at bo'yicha 20 ta savolga javob bering. Oxirida CEFR darajangiz (A1–B2) va shaxsiy tavsiya beriladi.
+            Grammatika va lug'at bo'yicha 20 ta savolga javob bering. Oxirida CEFR darajangiz (A1–B2) va shaxsiy tavsiya
+            beriladi.
           </p>
         </div>
 
@@ -151,7 +149,8 @@
             <div class="quiz-options" id="testOptions"></div>
             <div class="quiz-feedback" id="testFeedback" style="display: none;">
               <p id="testFeedbackText"></p>
-              <button type="button" class="btn btn-sm btn-primary" id="testNextBtn" data-i18n="quiz.nextBtn">Keyingi savol →</button>
+              <button type="button" class="btn btn-sm btn-primary" id="testNextBtn" data-i18n="quiz.nextBtn">Keyingi
+                savol →</button>
             </div>
           </div>
 
@@ -201,6 +200,11 @@
         </div>
 
         <div class="lessons-grid" id="courseLessonsGrid"></div>
+        <div style="text-align: center; margin-top: 22px;">
+          <a href="lessons.html" class="btn btn-secondary" data-i18n="ls.openAllLessons">
+            Barcha darslar katalogi (A1–C1) →
+          </a>
+        </div>
       </div>
     </section>
 
@@ -219,16 +223,20 @@
           <div class="pron-topbar">
             <span class="section-tag" id="pronCounter" style="margin-bottom: 0;">1 / 8</span>
             <div class="pron-nav-btns">
-              <button type="button" class="btn btn-sm btn-secondary" id="pronPrevBtn" data-i18n="pron.prevBtn">← Oldingi</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="pronNextBtn" data-i18n="pron.nextBtn">Keyingi →</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="pronPrevBtn" data-i18n="pron.prevBtn">←
+                Oldingi</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="pronNextBtn" data-i18n="pron.nextBtn">Keyingi
+                →</button>
             </div>
           </div>
 
           <p class="pron-target" id="pronTargetText" dir="ltr">Hello, how are you?</p>
 
           <div class="pron-actions">
-            <button type="button" class="btn btn-secondary" id="pronListenBtn" data-i18n="pron.listenBtn">🔊 Tinglash</button>
-            <button type="button" class="btn btn-primary" id="pronSpeakBtn" data-i18n="pron.speakBtn">🎤 Gapirish</button>
+            <button type="button" class="btn btn-secondary" id="pronListenBtn" data-i18n="pron.listenBtn">🔊
+              Tinglash</button>
+            <button type="button" class="btn btn-primary" id="pronSpeakBtn" data-i18n="pron.speakBtn">🎤
+              Gapirish</button>
           </div>
 
           <div class="pron-notice" id="pronUnsupportedMsg" style="display: none;" data-i18n="pron.unsupported"></div>
@@ -337,7 +345,8 @@
               <p data-i18n="subjects.codeDesc">
                 Kod yozing, natijani jonli ko'ring, maslahat oling va javobingizni tekshiring. 1–3-mashqlar bepul!
               </p>
-              <a href="coding.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish →</a>
+              <a href="coding.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish
+                →</a>
             </div>
           </article>
 
@@ -349,9 +358,11 @@
               <span class="project-cat" data-i18n="subjects.mathCat">Matematika • 11-sinf &amp; SAT</span>
               <h3 data-i18n="subjects.mathTitle">Algebra, Funksiyalar &amp; Geometriya</h3>
               <p data-i18n="subjects.mathDesc">
-                6 ta amaliy masala, javobni tekshirish va bosqichma-bosqich tushuntirilgan yechimlar. 1–3-masalalar bepul!
+                6 ta amaliy masala, javobni tekshirish va bosqichma-bosqich tushuntirilgan yechimlar. 1–3-masalalar
+                bepul!
               </p>
-              <a href="math.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish →</a>
+              <a href="math.html" class="btn btn-sm btn-primary project-open-btn" data-i18n="subjects.openBtn">Ochish
+                →</a>
             </div>
           </article>
         </div>
@@ -393,7 +404,8 @@
           <div id="lmQuizOptions" class="quiz-options"></div>
           <div class="quiz-feedback" id="lmQuizFeedback" style="display: none;">
             <p id="lmQuizFeedbackText"></p>
-            <button type="button" class="btn btn-sm btn-primary" id="lmQuizNextBtn" data-i18n="quiz.nextBtn">Keyingi savol →</button>
+            <button type="button" class="btn btn-sm btn-primary" id="lmQuizNextBtn" data-i18n="quiz.nextBtn">Keyingi
+              savol →</button>
           </div>
         </div>
 
@@ -415,4 +427,5 @@
   <script src="speech.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

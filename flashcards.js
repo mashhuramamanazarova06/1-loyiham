@@ -3,90 +3,7 @@
   const GUIDE_KEY = "mashhura_course_guide_seen";
   const LANG_KEY = "mashhura_lang";
 
-  const i18n = {
-    uz: {
-      "nav.guide": "Yo'riqnoma",
-      "nav.home": "← Bosh sahifa",
-      "hero.tag": "POLYGLOT O'RGANISH KURSI",
-      "hero.title": "10 Darsda 100 ta Inglizcha So'z",
-      "hero.subtitle": "Mavzular bo'yicha tuzilgan interaktiv darslar, talaffuz va har bir dars oxirida kichik test!",
-      "hero.startBtn": "🚀 Bepul boshlash",
-      "hero.progressLabel": "O'rganilgan darslar",
-      "guide.title": "Qanday boshlash kerak? (3 qadam)",
-      "guide.close": "Tushunarli ✕",
-      "guide.s1Title": "Darsni tanlang",
-      "guide.s1Desc": "Barcha 10 ta dars mutlaqo bepul. \"Bepul boshlash\" tugmasini bosing.",
-      "guide.s2Title": "So'zlarni o'rganing",
-      "guide.s2Desc": "Har bir darsda 10 ta so'z bor. Kartochkani bosing va talaffuzni tinglang.",
-      "guide.s3Title": "Test topshiring",
-      "guide.s3Desc": "Dars oxirida kichik test ishlang — natijangiz brauzerda saqlanadi.",
-      "study.back": "← Darslarga qaytish",
-      "study.quizBtn": "📝 Testni boshlash",
-      "study.flipHint": "Tarjimasini ko'rish uchun bosing",
-      "study.flipBackHint": "Ortga qaytarish uchun bosing",
-      "study.speak": "🔊 Talaffuzni eshitish",
-      "study.prev": "← Oldingi",
-      "study.next": "Keyingi →",
-      "study.finishToQuiz": "Testga o'tish →",
-      "study.voiceLabel": "Ovoz:",
-      "quiz.doneTag": "NATIJA",
-      "quiz.retry": "Qayta ishlash",
-      "quiz.backLessons": "Darslarga qaytish",
-      "pro.title": "Pro tez kunda!",
-      "pro.desc": "4–10-darslar hozir tayyorlanmoqda va tez orada ochiladi. Ungacha 1–3-bepul darslarni bemalol o'rganishingiz mumkin!",
-      "pro.okBtn": "Tushunarli",
-      freeBadge: "Bepul",
-      proBadge: "🔒 Pro",
-      wordsUnit: "10 ta so'z",
-      doneBadge: "✓ Tugallangan",
-      quizTagPrefix: "TEST",
-      quizGreat: "Ajoyib natija!",
-      quizGood: "Yaxshi harakat!",
-      quizDesc: "Dars muvaffaqiyatli tugallandi va natijangiz brauzerda saqlab qo'yildi.",
-      noSpeech: "Brauzeringiz ovozli talaffuzni qo'llab-quvvatlamaydi."
-    },
-    en: {
-      "nav.guide": "Guide",
-      "nav.home": "← Home",
-      "hero.tag": "POLYGLOT LEARNING COURSE",
-      "hero.title": "100 English Words in 10 Lessons",
-      "hero.subtitle": "Topic-based interactive lessons, pronunciation audio, and a quick quiz at the end of every lesson!",
-      "hero.startBtn": "🚀 Start for Free",
-      "hero.progressLabel": "Completed lessons",
-      "guide.title": "How to get started (3 steps)",
-      "guide.close": "Got it ✕",
-      "guide.s1Title": "Pick any lesson",
-      "guide.s1Desc": "All 10 lessons are completely free. Tap \"Start for Free\" to begin.",
-      "guide.s2Title": "Learn the words",
-      "guide.s2Desc": "Each lesson has 10 words. Tap a card to flip and listen to pronunciation.",
-      "guide.s3Title": "Take the quiz",
-      "guide.s3Desc": "Finish the mini quiz at the end — your progress is saved in your browser.",
-      "study.back": "← Back to lessons",
-      "study.quizBtn": "📝 Start Quiz",
-      "study.flipHint": "Tap to reveal translation",
-      "study.flipBackHint": "Tap to flip back",
-      "study.speak": "🔊 Listen",
-      "study.prev": "← Previous",
-      "study.next": "Next →",
-      "study.finishToQuiz": "Go to Quiz →",
-      "study.voiceLabel": "Voice:",
-      "quiz.doneTag": "RESULT",
-      "quiz.retry": "Try Again",
-      "quiz.backLessons": "Back to Lessons",
-      "pro.title": "Pro Coming Soon!",
-      "pro.desc": "Lessons 4–10 are currently being prepared and will launch soon. Meanwhile, enjoy free lessons 1–3!",
-      "pro.okBtn": "Got it",
-      freeBadge: "Free",
-      proBadge: "🔒 Pro",
-      wordsUnit: "10 words",
-      doneBadge: "✓ Completed",
-      quizTagPrefix: "QUIZ",
-      quizGreat: "Awesome job!",
-      quizGood: "Good effort!",
-      quizDesc: "Lesson completed and your score has been saved in your browser.",
-      noSpeech: "Your browser does not support speech synthesis."
-    }
-  };
+  const i18n = window.I18N.translations;
 
   // 10 ta dars, har birida 10 ta so'z (1-3 bepul, 4-10 Pro)
   const lessons = [
@@ -288,8 +205,7 @@
   }
 
   // State
-  let rawLang = storageGet(LANG_KEY, "uz");
-  let lang = rawLang === "en" ? "en" : "uz";
+  let lang = window.I18N.normalizeLang(storageGet(LANG_KEY, "uz"));
   let completedLessons = loadProgress(); // { "1": 5, ... } (best score out of 5)
   let activeLesson = null;
   let wordIndex = 0;
@@ -307,7 +223,7 @@
   const toggleGuideBtn = document.getElementById("toggleGuideBtn");
   const closeGuideBtn = document.getElementById("closeGuideBtn");
   const freeStartBtn = document.getElementById("freeStartBtn");
-  const langBtns = document.querySelectorAll(".lang-btn");
+  const langSelect = document.getElementById("langSelect");
 
   const backToLessonsBtn = document.getElementById("backToLessonsBtn");
   const studyLessonTitle = document.getElementById("studyLessonTitle");
@@ -356,13 +272,20 @@
     storageSet(PROGRESS_KEY, JSON.stringify(completedLessons));
   }
 
+  function formatLessonTitle(lesson) {
+    const dict = i18n[lang];
+    const title = (dict.fcLessons && dict.fcLessons[lesson.id]) || (lang === "uz" ? lesson.titleUz : lesson.titleEn);
+    return dict.fcLessonTitleFormat.replace("{n}", lesson.id).replace("{title}", title);
+  }
+
   // Language
   function applyLang(newLang) {
-    lang = newLang === "en" ? "en" : "uz";
+    lang = window.I18N.normalizeLang(newLang);
     storageSet(LANG_KEY, lang);
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "prs" ? "rtl" : "ltr";
 
-    langBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.lang === lang));
+    if (langSelect) langSelect.value = lang;
 
     const dict = i18n[lang];
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -372,17 +295,14 @@
 
     renderLessons();
     if (activeLesson) {
-      studyLessonTitle.textContent =
-        lang === "uz"
-          ? `${activeLesson.id}-dars: ${activeLesson.titleUz}`
-          : `Lesson ${activeLesson.id}: ${activeLesson.titleEn}`;
+      studyLessonTitle.textContent = formatLessonTitle(activeLesson);
       updateNextBtnLabel();
     }
   }
 
-  langBtns.forEach((btn) => {
-    btn.addEventListener("click", () => applyLang(btn.dataset.lang));
-  });
+  if (langSelect) {
+    langSelect.addEventListener("change", () => applyLang(langSelect.value));
+  }
 
   // First-time 3-step guide
   if (!storageGet(GUIDE_KEY, "")) {
@@ -412,8 +332,8 @@
       const card = document.createElement("article");
       card.className = `lesson-card glass-card ${lesson.isPro ? "locked" : ""}`;
 
-      const title = lang === "uz" ? lesson.titleUz : lesson.titleEn;
-      const badgeHtml = `<span class="badge-free">${dict.freeBadge}</span>`;
+      const title = (dict.fcLessons && dict.fcLessons[lesson.id]) || (lang === "uz" ? lesson.titleUz : lesson.titleEn);
+      const badgeHtml = `<span class="badge-free">${dict.fcFreeBadge}</span>`;
       const doneHtml = isDone
         ? `<span class="badge-done">${dict.doneBadge} (${completedLessons[lesson.id]}/5)</span>`
         : "";
@@ -423,7 +343,7 @@
           <div class="lesson-num-box">${lesson.id}</div>
           <div class="lesson-info">
             <h3>${lesson.id}. ${title}</h3>
-            <span class="lesson-meta">${dict.wordsUnit}</span>
+            <span class="lesson-meta">${dict.fcWordsUnit}</span>
           </div>
         </div>
         <div class="lesson-badges">
@@ -457,10 +377,7 @@
     flashcardArea.style.display = "block";
     quizBox.classList.remove("active");
 
-    studyLessonTitle.textContent =
-      lang === "uz"
-        ? `${lesson.id}-dars: ${lesson.titleUz}`
-        : `Lesson ${lesson.id}: ${lesson.titleEn}`;
+    studyLessonTitle.textContent = formatLessonTitle(lesson);
 
     renderStudyCard();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -479,7 +396,7 @@
     if (!activeLesson) return;
     const dict = i18n[lang];
     nextWordBtn.textContent =
-      wordIndex === activeLesson.words.length - 1 ? dict["study.finishToQuiz"] : dict["study.next"];
+      wordIndex === activeLesson.words.length - 1 ? dict["fc.study.finishToQuiz"] : dict["fc.study.next"];
   }
 
   function renderStudyCard() {
@@ -513,7 +430,7 @@
       window.MashhuraSpeech.speakEnglish(
         activeLesson.words[wordIndex].en,
         voiceSelect,
-        () => showToast(i18n[lang].noSpeech)
+        () => showToast(i18n[lang].fcNoSpeech)
       );
     }
   });
@@ -574,7 +491,7 @@
 
   function renderQuizQuestion() {
     const q = quizQuestions[quizIndex];
-    quizProgressTag.textContent = `${i18n[lang].quizTagPrefix} • ${quizIndex + 1} / ${quizQuestions.length}`;
+    quizProgressTag.textContent = `${i18n[lang].fcQuizTagPrefix} • ${quizIndex + 1} / ${quizQuestions.length}`;
     quizQuestionText.textContent = `"${q.prompt}" — ?`;
     quizOptions.innerHTML = "";
 
@@ -616,9 +533,9 @@
     quizResultArea.style.display = "block";
 
     const dict = i18n[lang];
-    quizResultTitle.textContent = quizScore >= 4 ? dict.quizGreat : dict.quizGood;
+    quizResultTitle.textContent = quizScore >= 4 ? dict.fcQuizGreat : dict.fcQuizGood;
     quizScoreText.textContent = `${quizScore} / ${quizQuestions.length}`;
-    quizResultDesc.textContent = dict.quizDesc;
+    quizResultDesc.textContent = dict.fcQuizDesc;
 
     const prevBest = completedLessons[activeLesson.id] || 0;
     completedLessons[activeLesson.id] = Math.max(prevBest, quizScore);

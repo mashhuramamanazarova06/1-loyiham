@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suhbat (AI Conversation) — PolyglotMashhura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Polyglot<span class="accent-text">Mashhura</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <select id="langSelect" class="lang-select" aria-label="Language switcher">
+            <option value="uz">O'zbek (UZ)</option>
+            <option value="en">English (EN)</option>
+            <option value="kk">Қазақша (KK)</option>
+            <option value="tg">Тоҷикӣ (TG)</option>
+            <option value="prs">دری (PRS)</option>
+          </select>
+        </div>
+        <a href="index.html" class="btn btn-sm btn-secondary" data-i18n="ls.nav.home">
+          ← Bosh sahifa
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 100px; padding-bottom: 60px;">
+    <div class="container">
+      <section class="section-head" style="text-align: center; margin-bottom: 24px;">
+        <span class="section-tag" data-i18n="chat.tag">AI BILAN SUHBAT</span>
+        <h1 class="section-title" data-i18n="chat.title">AI O'qituvchi bilan Inglizcha Suhbat</h1>
+        <p class="section-subtitle" data-i18n="chat.subtitle" style="margin: 0 auto;">
+          Daraja va mavzuni tanlang, yozing yoki ovoz bilan gapiring — AI sizga javob beradi va o'qib eshittiradi.
+        </p>
+      </section>
+
+      <div class="glass-card chat-shell">
+        <!-- Controls Bar -->
+        <div class="chat-controls">
+          <div class="chat-control-group">
+            <label for="convLevelSelect" data-i18n="chat.levelLabel">Daraja:</label>
+            <select id="convLevelSelect" class="chat-select">
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+            </select>
+          </div>
+
+          <div class="chat-control-group" style="flex: 1; min-width: 170px;">
+            <label for="convTopicSelect" data-i18n="chat.topicLabel">Mavzu:</label>
+            <select id="convTopicSelect" class="chat-select" style="width: 100%;">
+              <option value="daily life" data-i18n="conv.topic.daily">Kundalik hayot</option>
+              <option value="travel" data-i18n="conv.topic.travel">Sayohat</option>
+              <option value="food" data-i18n="conv.topic.food">Taomlar</option>
+              <option value="work" data-i18n="conv.topic.work">Ish</option>
+              <option value="school" data-i18n="conv.topic.school">Maktab</option>
+              <option value="free talk" data-i18n="conv.topic.free">Erkin suhbat</option>
+            </select>
+          </div>
+
+          <label class="chat-toggle">
+            <input type="checkbox" id="convAutoSpeak" checked />
+            <span data-i18n="chat.autoSpeak">Javoblarni ovozli o'qish</span>
+          </label>
+
+          <span class="tag-chip" id="convTimerBadge" aria-label="Session timer">
+            <span data-i18n="conv.timerLabel">Vaqt:</span> <strong id="convTimerVal">00:00</strong>
+          </span>
+
+          <button type="button" class="btn btn-sm btn-secondary" id="convNewBtn" data-i18n="conv.newBtn">
+            Yangi suhbat
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="convFinishBtn" data-i18n="conv.finishBtn">
+            Yakunlash
+          </button>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="convMessages" aria-live="polite"></div>
+
+        <!-- Unsupported speech notice (shown when mic is hidden) -->
+        <div class="pron-notice" id="convSpeechNotice" style="display: none; margin: 0 0 12px;" data-i18n="pron.unsupported"></div>
+
+        <!-- Summary Box -->
+        <div class="conv-summary-box" id="convSummaryBox" style="display: none;">
+          <h3 data-i18n="conv.summaryTitle" style="margin-bottom: 8px; font-size: 1.05rem;">Suhbat xulosasi</h3>
+          <div id="convSummaryBody" class="conv-summary-body"></div>
+        </div>
+
+        <!-- Input Bar -->
+        <form class="chat-input-bar" id="convForm">
+          <input
+            type="text"
+            id="convInput"
+            class="chat-input"
+            maxlength="500"
+            dir="ltr"
+            autocomplete="off"
+            placeholder="Type in English..."
+          />
+          <button type="button" class="btn btn-secondary" id="convMicBtn" data-i18n="chat.micBtn">
+            🎤 Gapirish
+          </button>
+          <button type="submit" class="btn btn-primary" id="convSendBtn" data-i18n="chat.sendBtn">
+            Yuborish
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="speech.js"></script>
+  <script src="conversation.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lessons Catalog (A1–C1) — PolyglotMashhura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-dot"></span>
+        <span>Polyglot<span class="accent-text">Mashhura</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <select id="langSelect" class="lang-select" aria-label="Language switcher">
+            <option value="uz">O'zbek (UZ)</option>
+            <option value="en">English (EN)</option>
+            <option value="kk">Қазақша (KK)</option>
+            <option value="tg">Тоҷикӣ (TG)</option>
+            <option value="prs">دری (PRS)</option>
+          </select>
+        </div>
+        <a href="index.html#courses" class="btn btn-sm btn-secondary" data-i18n="ls.nav.home">
+          ← Bosh sahifa
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding-top: 100px; padding-bottom: 80px;">
+    <div class="container">
+      <!-- List View -->
+      <div id="lessonsListView">
+        <section class="section-head" style="text-align: center; margin-bottom: 36px;">
+          <span class="section-tag" data-i18n="ls.hero.tag">MA'LUMOTGA ASOSLANGAN DARSLAR</span>
+          <h1 class="section-title" data-i18n="ls.hero.title">A1–C1 Darajali Darslar Katalogi</h1>
+          <p class="section-subtitle" data-i18n="ls.hero.subtitle" style="margin: 0 auto;">
+            Har bir darsda 10 ta so'z, o'qish matni, 5 ta mashq (izohi bilan) va 2 ta gapirish topshirig'i mavjud.
+          </p>
+        </section>
+
+        <!-- Progress per level -->
+        <section style="margin-bottom: 34px;">
+          <h2 style="font-size: 1.05rem; margin-bottom: 14px; color: var(--text-secondary);" data-i18n="ls.progressTitle">
+            Darajalar bo'yicha natija
+          </h2>
+          <div class="level-progress-grid" id="levelProgressGrid"></div>
+        </section>
+
+        <!-- Level Filter Tabs -->
+        <div class="course-tabs" id="levelTabs" role="tablist" style="margin-bottom: 24px;"></div>
+
+        <!-- Lessons Grid -->
+        <div class="lessons-grid" id="lessonsCatalogGrid"></div>
+      </div>
+
+      <!-- Lesson Detail View -->
+      <div id="lessonDetailView" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+          <button type="button" class="btn btn-sm btn-secondary" id="backToCatalogBtn" data-i18n="ls.backList">
+            ← Darslar ro'yxatiga qaytish
+          </button>
+          <span class="section-tag" id="detailLevelTag" style="margin-bottom: 0;">A1</span>
+        </div>
+
+        <h1 id="detailTitle" class="section-title" style="margin-bottom: 24px;"></h1>
+
+        <!-- 1. Vocabulary -->
+        <section class="glass-card ls-block">
+          <h2 class="ls-block-title" data-i18n="ls.vocabTitle">Lug'at (10 ta so'z)</h2>
+          <div class="ls-vocab-grid" id="detailVocabGrid"></div>
+        </section>
+
+        <!-- 2. Reading -->
+        <section class="glass-card ls-block">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+            <h2 class="ls-block-title" style="margin-bottom: 0;" data-i18n="ls.readingTitle">O'qish matni</h2>
+            <button type="button" class="btn btn-sm btn-secondary" id="detailReadListenBtn" data-i18n="ls.listenBtn">🔊 Tinglash</button>
+          </div>
+          <h3 id="detailReadingTitle" style="font-size: 1.05rem; margin-bottom: 8px;" dir="ltr"></h3>
+          <p id="detailReadingText" style="color: var(--text-secondary); line-height: 1.7;" dir="ltr"></p>
+        </section>
+
+        <!-- 3. Exercises -->
+        <section class="glass-card ls-block">
+          <h2 class="ls-block-title" data-i18n="ls.exercisesTitle">Mashqlar (5 ta savol)</h2>
+          <div id="detailExercisesBox">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span class="section-tag" id="detailExProgress" style="margin-bottom: 0;">1 / 5</span>
+              <span class="tag-chip" id="detailExScore">0 / 5</span>
+            </div>
+            <h3 id="detailExQuestion" style="font-size: 1.1rem; margin-bottom: 14px;" dir="ltr"></h3>
+            <div class="quiz-options" id="detailExOptions" dir="ltr"></div>
+            <div class="quiz-feedback" id="detailExFeedback" style="display: none;">
+              <p id="detailExFeedbackText"></p>
+              <button type="button" class="btn btn-sm btn-primary" id="detailExNextBtn" data-i18n="quiz.nextBtn">Keyingi savol →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Speaking Tasks -->
+        <section class="glass-card ls-block">
+          <h2 class="ls-block-title" data-i18n="ls.speakingTitle">Gapirish topshiriqlari (2 ta)</h2>
+          <div id="detailSpeakingList" style="display: grid; gap: 14px;"></div>
+        </section>
+
+        <div style="text-align: center; margin-top: 24px;">
+          <button type="button" class="btn btn-primary" id="markLessonDoneBtn" data-i18n="ls.markDoneBtn">
+            ✓ Darsni tugallangan deb belgilash
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="speech.js"></script>
+  <script src="lessons/a1.js"></script>
+  <script src="lessons/a2.js"></script>
+  <script src="lessons/b1.js"></script>
+  <script src="lessons/b2.js"></script>
+  <script src="lessons/c1.js"></script>
+  <script src="lessons.js"></script>
+</body>
+</html>
