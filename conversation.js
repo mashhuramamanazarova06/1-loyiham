@@ -63,6 +63,8 @@
   const speechNotice = document.getElementById("convSpeechNotice");
   const summaryBox = document.getElementById("convSummaryBox");
   const summaryBody = document.getElementById("convSummaryBody");
+  const quotaBadge = document.getElementById("convQuotaBadge");
+  const lockBanner = document.getElementById("convLockBanner");
   const formEl = document.getElementById("convForm");
   const inputEl = document.getElementById("convInput");
   const micBtn = document.getElementById("convMicBtn");
@@ -102,16 +104,71 @@
     }
   }
 
-  function speakEnglish(text) {
+  let activeCloudAudio = null;
+
+  function fallbackBrowserSpeak(text) {
     if (!("speechSynthesis" in window) || !window.MashhuraSpeech) {
       return;
     }
     try {
-      window.MashhuraSpeech.speakEnglish(text, null);
+      window.MashhuraSpeech.speakEnglish(text, { level: levelSelect.value, rate: 0.9 });
     } catch (_) {}
   }
 
-  function appendBubble(role, text) {
+  async function speakEnglish(text) {
+    const clean = (text || "").trim();
+    if (!clean) return;
+
+    if (activeCloudAudio) {
+      try {
+        activeCloudAudio.pause();
+        activeCloudAudio = null;
+      } catch (_) {}
+    }
+
+    if (clean.length > 400) {
+      fallbackBrowserSpeak(clean);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean })
+      });
+      if (!res.ok) {
+        fallbackBrowserSpeak(clean);
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      activeCloudAudio = audio;
+
+      const cleanup = () => {
+        URL.revokeObjectURL(url);
+        if (activeCloudAudio === audio) activeCloudAudio = null;
+      };
+
+      audio.addEventListener("ended", cleanup, { once: true });
+      audio.addEventListener(
+        "error",
+        () => {
+          cleanup();
+          fallbackBrowserSpeak(clean);
+        },
+        { once: true }
+      );
+
+      await audio.play();
+    } catch (_) {
+      fallbackBrowserSpeak(clean);
+    }
+  }
+
+  function appendBubble(role, text, isError = false) {
     const bubble = document.createElement("div");
     bubble.className = `chat-bubble ${role === "user" ? "user" : "assistant"}`;
 
@@ -121,7 +178,7 @@
     p.style.whiteSpace = "pre-line";
     bubble.appendChild(p);
 
-    if (role === "assistant") {
+    if (role === "assistant" && !isError) {
       const spk = document.createElement("button");
       spk.type = "button";
       spk.className = "btn btn-sm btn-secondary chat-speak-btn";
@@ -154,21 +211,61 @@
     return el;
   }
 
+  function updateQuotaUI() {
+    if (!quotaBadge) return;
+    const dict = i18n[lang];
+    const isPrem = window.MashhuraAuth && window.MashhuraAuth.isPremium();
+    if (isPrem) {
+      quotaBadge.textContent = dict["gate.aiUnlimited"];
+      if (lockBanner) lockBanner.style.display = "none";
+      sendBtn.disabled = isSending;
+      return;
+    }
+    const rem = window.MashhuraAuth ? window.MashhuraAuth.getRemainingAiMessages() : 5;
+    const total = window.MashhuraAuth ? window.MashhuraAuth.FREE_AI_LIMIT : 5;
+    quotaBadge.textContent = `${dict["gate.aiRemaining"]} ${rem} / ${total}`;
+    const blocked = rem <= 0;
+    if (lockBanner) lockBanner.style.display = blocked ? "flex" : "none";
+    if (blocked) sendBtn.disabled = true;
+  }
+
+  function mapApiError(code, fallback) {
+    const dict = i18n[lang];
+    if (code === "MISSING_API_KEY") return dict["chat.errMissingKey"] || fallback;
+    if (code === "PROVIDER_ERROR") return dict["chat.errProvider"] || fallback;
+    if (code === "RATE_LIMIT") return dict["chat.errRateLimit"] || fallback;
+    if (code === "FREE_LIMIT_REACHED") return dict["gate.aiLimitReached"] || fallback;
+    return fallback || dict["chat.error"];
+  }
+
   async function callChatApi(mode, messagesPayload) {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        level: levelSelect.value,
-        topic: topicSelect.value,
-        uiLanguage: lang,
-        mode,
-        messages: messagesPayload.slice(-MAX_CONTEXT)
-      })
-    });
+    const token = window.MashhuraAuth ? window.MashhuraAuth.getAccessToken() : "";
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    let res;
+    try {
+      res = await fetch("/api/chat", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          level: levelSelect.value,
+          topic: topicSelect.value,
+          uiLanguage: lang,
+          mode,
+          messages: messagesPayload.slice(-MAX_CONTEXT)
+        })
+      });
+    } catch (_) {
+      throw new Error(i18n[lang]["chat.errNetwork"] || i18n[lang]["chat.error"]);
+    }
+
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.reply) {
-      throw new Error((data && data.error) || i18n[lang]["chat.error"]);
+      if (data && data.code === "FREE_LIMIT_REACHED" && lockBanner) {
+        lockBanner.style.display = "flex";
+      }
+      throw new Error(mapApiError(data && data.code, data && data.error));
     }
     return data.reply;
   }
@@ -176,6 +273,10 @@
   async function sendMessage(rawText) {
     const text = (rawText || "").trim();
     if (!text || isSending) return;
+    if (window.MashhuraAuth && window.MashhuraAuth.getRemainingAiMessages() <= 0) {
+      updateQuotaUI();
+      return;
+    }
     if (text.length > MAX_CHARS) {
       showToast(i18n[lang]["conv.charLimit"]);
       return;
@@ -206,12 +307,17 @@
       saveSession();
       appendBubble("assistant", reply);
 
+      if (window.MashhuraAuth) {
+        window.MashhuraAuth.recordLocalAiMessage();
+      }
+      updateQuotaUI();
+
       if (autoSpeakCheckbox.checked) {
         speakEnglish(reply);
       }
     } catch (err) {
       typingEl.remove();
-      appendBubble("assistant", err.message || i18n[lang]["chat.error"]);
+      appendBubble("assistant", err.message || i18n[lang]["chat.error"], true);
     } finally {
       isSending = false;
       sendBtn.disabled = false;
@@ -339,6 +445,7 @@
 
     const welcomeEl = messagesEl.querySelector(".system-welcome p");
     if (welcomeEl) welcomeEl.textContent = dict["chat.welcome"];
+    updateQuotaUI();
   }
 
   if (langSelect) {
@@ -358,7 +465,10 @@
     conversation = saved.messages.slice(-MAX_CONTEXT);
   }
 
+  window.addEventListener("mashhura:authchange", updateQuotaUI);
+
   renderAllMessages();
   applyLanguage(lang);
+  updateQuotaUI();
   startTimer();
 })();
